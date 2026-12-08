@@ -1,0 +1,2896 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2026 Christmas LA &amp; Santa Barbara Road Trip Dashboard</title>
+  <meta name="description" content="Interactive 5-day Christmas road trip planner from SF Bay Area to Los Angeles and Santa Barbara (Dec 23-27, 2026) with Airbnb comparison, detailed parking, reservation matrices, interactive map, and live cost estimator." />
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <script>
+    // Inject clean fallback semantic tokens ONLY when opened outside Antigravity (e.g., GitHub Pages / standalone browser)
+    (function initStandaloneTheme() {
+      const root = document.documentElement;
+      const existingBg = getComputedStyle(root).getPropertyValue('--background').trim();
+      window.__IS_STANDALONE__ = !existingBg;
+      const LIGHT_TOKENS = {
+        '--background': '#f7f8f6',
+        '--content': '#ffffff',
+        '--card': '#ffffff',
+        '--sidebar': '#f0f3ef',
+        '--border': '#dde3dc',
+        '--card-border': '#e2e7e1',
+        '--foreground': '#18211b',
+        '--muted-foreground': '#526056',
+        '--placeholder': '#7b8a7f',
+        '--primary': '#166534',
+        '--primary-foreground': '#ffffff',
+        '--secondary': '#e9efe9',
+        '--secondary-foreground': '#18211b',
+        '--accent': '#eef4ee',
+        '--link': '#0f5e8c',
+        '--success': '#15803d',
+        '--warning': '#b45309',
+        '--error': '#be123c',
+        '--chart-1': '#166534',
+        '--chart-2': '#0369a1',
+        '--chart-3': '#d97706',
+        '--chart-4': '#be123c',
+        '--chart-5': '#475569',
+        '--chart-6': '#0f766e'
+      };
+      const DARK_TOKENS = {
+        '--background': '#101512',
+        '--content': '#151c18',
+        '--card': '#18201b',
+        '--sidebar': '#131915',
+        '--border': '#29352d',
+        '--card-border': '#29352d',
+        '--foreground': '#eef3ef',
+        '--muted-foreground': '#9eb0a3',
+        '--placeholder': '#748779',
+        '--primary': '#22c55e',
+        '--primary-foreground': '#081c0f',
+        '--secondary': '#222d26',
+        '--secondary-foreground': '#eef3ef',
+        '--accent': '#1e2a22',
+        '--link': '#38bdf8',
+        '--success': '#4ade80',
+        '--warning': '#fbbf24',
+        '--error': '#fb7185',
+        '--chart-1': '#22c55e',
+        '--chart-2': '#38bdf8',
+        '--chart-3': '#fbbf24',
+        '--chart-4': '#fb7185',
+        '--chart-5': '#94a3b8',
+        '--chart-6': '#2dd4bf'
+      };
+      window.__applyStandaloneTheme = function(mode) {
+        if (!window.__IS_STANDALONE__) return;
+        const tokens = mode === 'dark' ? DARK_TOKENS : LIGHT_TOKENS;
+        Object.entries(tokens).forEach(([k, v]) => root.style.setProperty(k, v));
+        root.classList.toggle('dark', mode === 'dark');
+        root.classList.toggle('light', mode !== 'dark');
+      };
+      if (window.__IS_STANDALONE__) {
+        const saved = localStorage.getItem('la_xmas_2026_theme');
+        const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        window.__applyStandaloneTheme(saved || (prefersDark ? 'dark' : 'light'));
+      }
+    })();
+  </script>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      background: var(--background);
+      color: var(--foreground);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", Roboto, sans-serif;
+      margin: 0;
+      padding: 0;
+      -webkit-font-smoothing: antialiased;
+    }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .tab-btn {
+      transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
+    }
+    .tab-btn[aria-selected="true"] {
+      background: var(--primary);
+      color: var(--primary-foreground);
+      border-color: var(--primary);
+    }
+    .accordion-content { display: none; }
+    .accordion-content.open { display: block; }
+    .map-pin { cursor: pointer; transition: transform 150ms ease; transform-box: fill-box; transform-origin: center; }
+    .map-pin:hover { transform: scale(1.18); }
+    .route-line { stroke-dasharray: 6 5; animation: dashFlow 22s linear infinite; }
+    @keyframes dashFlow { to { stroke-dashoffset: -220; } }
+    .badge-easy { background: rgba(21,128,61,0.14); color: var(--success); border: 1px solid rgba(21,128,61,0.28); }
+    .badge-mod { background: rgba(180,83,9,0.14); color: var(--warning); border: 1px solid rgba(180,83,9,0.28); }
+    .badge-hard { background: rgba(190,18,60,0.14); color: var(--error); border: 1px solid rgba(190,18,60,0.28); }
+    .badge-info { background: rgba(3,105,161,0.14); color: var(--link); border: 1px solid rgba(3,105,161,0.28); }
+    input[type="number"]::-webkit-inner-spin-button { opacity: 1; }
+    @media print {
+      .no-print { display: none !important; }
+      .accordion-content { display: block !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-[var(--background)] text-[var(--foreground)] text-sm leading-relaxed">
+
+  <!-- TOP HEADER -->
+  <header class="sticky top-0 z-30 border-b border-[var(--border)] bg-[var(--card)]/95 backdrop-blur-sm">
+    <div class="max-w-7xl mx-auto px-3 sm:px-5 py-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-base sm:text-lg font-bold tracking-tight truncate" id="app-title">2026 圣诞节 LA &amp; Santa Barbara 自驾游仪表盘</h1>
+            <span class="text-xs px-2 py-0.5 rounded-full font-medium badge-easy">Dec 23–27, 2026</span>
+          </div>
+          <p class="text-xs text-[var(--muted-foreground)] mt-0.5 truncate" id="app-subtitle">
+            湾区出发 · 去程 I-5 直达 LA · 返程 US-101 沿海玩 Santa Barbara · 2人 / 5天4晚
+          </p>
+        </div>
+
+        <div class="flex items-center gap-1.5 sm:gap-2 no-print flex-wrap">
+          <button id="btn-lang" type="button" class="text-xs px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--secondary)] text-[var(--secondary-foreground)] hover:opacity-85 font-medium cursor-pointer" title="Switch language">EN / 中文</button>
+          <button id="btn-theme" type="button" class="hidden text-xs px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--secondary)] text-[var(--secondary-foreground)] hover:opacity-85 font-medium cursor-pointer" title="Toggle theme">Theme</button>
+          <button id="btn-share" type="button" class="text-xs px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--secondary)] text-[var(--secondary-foreground)] hover:opacity-85 font-medium cursor-pointer" title="Copy shareable link with current settings"></button>
+          <button id="btn-export" type="button" class="text-xs px-3 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 font-medium cursor-pointer" title="Download standalone offline HTML snapshot"></button>
+        </div>
+      </div>
+
+      <!-- TAB BAR -->
+      <nav class="mt-3 flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5 no-print" role="tablist" id="main-tabs"></nav>
+    </div>
+  </header>
+
+  <!-- TOAST BANNER -->
+  <div id="toast" class="fixed bottom-4 right-4 z-50 hidden max-w-sm px-4 py-2.5 rounded-xl border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] shadow-lg text-xs font-medium"></div>
+
+  <!-- MAIN CONTENT CONTAINER -->
+  <main class="max-w-7xl mx-auto px-3 sm:px-5 py-4 sm:py-6">
+    <div id="tab-content" class="space-y-5"></div>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="max-w-7xl mx-auto px-3 sm:px-5 py-6 mt-4 border-t border-[var(--border)] text-xs text-[var(--muted-foreground)] flex flex-wrap items-center justify-between gap-2">
+    <div id="footer-note"></div>
+    <div class="flex items-center gap-3 no-print">
+      <button id="btn-reset" type="button" class="underline hover:text-[var(--foreground)] cursor-pointer"></button>
+    </div>
+  </footer>
+
+<script>
+/* ============================================================================
+ * DATA MODEL — VERIFIED 2026 DETAILS + USER AIRBNB WISHLIST CANDIDATES
+ * ========================================================================== */
+
+const AIRBNB_WISHLIST_URL = "https://www.airbnb.com/wishlists/invite/7164ca25-59e5-45d5-9aed-525291a74f17?s=67&unique_share_id=7b637b62-01ba-4768-83f9-ba45b606d2ba";
+
+const STAYS = [
+  {
+    id: "little-tokyo",
+    rank: 1,
+    recommended: true,
+    name: "Chic & Cozy Home | Walk to Little Tokyo + Parking",
+    shortName: "Little Tokyo (DTLA)",
+    zhArea: "DTLA 小东京",
+    enArea: "Little Tokyo, DTLA",
+    host: "Kye · Superhost (3 yrs) · Guest Favorite",
+    price4Nights: 1070,
+    origPrice: 1232,
+    rating: 4.91,
+    reviews: 45,
+    bedsBaths: "2BR / 2BA (1 King + 1 Queen + Airbed)",
+    maxGuests: 6,
+    wifi: "1000 Mbps",
+    parkingType: "Free Underground Gated Reserved Parking",
+    parkingZh: "免费地下门禁专属车位（DTLA 极稀缺）",
+    parkingEn: "Free reserved gated underground garage (rare in DTLA)",
+    cancelZh: "结账页确认退改截止日（列表未显示免费取消日期）",
+    cancelEn: "Confirm exact free-cancellation cutoff at checkout",
+    freeCancelKnown: false,
+    gatedGarage: true,
+    lat: 34.0505,
+    lng: -118.2398,
+    prosZh: [
+      "东西中轴线黄金位置：去东边 SGV/Pasadena 仅 15–20 分钟，去西边海滩和环球影城最均衡",
+      "4.91★ Guest Favorite + Superhost，1000 Mbps 高速 Wi-Fi、屋顶露台烧烤/火炉、24小时健身房",
+      "步行即达小东京拉面/居酒屋与 Arts District，Day 1 抵达当晚无需再开车找车位",
+      "Day 5 返程直接衔接 US-101 North 往 Santa Barbara，最顺路"
+    ],
+    prosEn: [
+      "Central east-west axis: 15–20 min to SGV/Pasadena and balanced access to Westside & Universal",
+      "4.91★ Guest Favorite Superhost, 1000 Mbps Wi-Fi, rooftop deck w/ fire pits, 24h gym, hot tub",
+      "Walkable to Little Tokyo ramen/izakaya & Arts District on Day 1 arrival night (zero re-parking)",
+      "Direct access onto US-101 North for Day 5 Santa Barbara return"
+    ],
+    caveatsZh: [
+      "下单前务必在 Airbnb 结账页核实免费取消截止日期",
+      "屋顶露台、健身房和按摩浴缸为公寓公共设施",
+      "严格要求如实申报入住人数，禁止未登记访客"
+    ],
+    caveatsEn: [
+      "Verify free-cancellation deadline on checkout screen before confirming",
+      "Rooftop deck, gym, and hot tub are communal building amenities",
+      "Strict policy on registered guests only (no undisclosed visitors)"
+    ],
+    day1EveningZh: "入住后步行 3–5 分钟逛小东京 (Little Tokyo) 吃 Marugame Monzo 手打乌冬或 Daikokuya 拉面，轻松散步调整状态。",
+    day1EveningEn: "Walk 3–5 min into Little Tokyo for Marugame Monzo udon or Daikokuya ramen — zero extra driving or parking stress.",
+    drives: {
+      sgv: { mi: "8–11 mi", min: [15, 22] },
+      pasadena: { mi: "10 mi", min: [14, 20] },
+      enchant: { mi: "17 mi", min: [22, 30] },
+      santamonica: { mi: "17 mi", min: [25, 40] },
+      sawtelle: { mi: "14 mi", min: [22, 35] },
+      venice: { mi: "18 mi", min: [28, 45] },
+      ktown: { mi: "5 mi", min: [12, 18] },
+      universal: { mi: "11 mi", min: [16, 24] },
+      getty: { mi: "16 mi", min: [25, 38] },
+      grove: { mi: "9 mi", min: [18, 28] },
+      griffith: { mi: "9 mi", min: [18, 28] },
+      sb: { mi: "95 mi", min: [95, 115], noteZh: "直接上 US-101 N，最顺路", noteEn: "Direct onto US-101 N (smoothest)" }
+    }
+  },
+  {
+    id: "alhambra",
+    rank: 2,
+    recommended: false,
+    name: "Alhambra 2-bedroom 3-bathroom apartment",
+    shortName: "Alhambra (SGV)",
+    zhArea: "Alhambra (圣盖博谷核心)",
+    enArea: "Alhambra (SGV Core)",
+    host: "Yan (3 yrs hosting)",
+    price4Nights: 992,
+    origPrice: 992,
+    rating: 4.56,
+    reviews: 9,
+    bedsBaths: "2BR / 2.5BA (2 Queen beds)",
+    maxGuests: 4,
+    wifi: "Wi-Fi included",
+    parkingType: "Free Parking on Premises",
+    parkingZh: "免费场内停车位 + 共享庭院按摩浴缸",
+    parkingEn: "Free on-premises parking + shared patio hot tub",
+    cancelZh: "12月22日前免费取消（今日 $0）",
+    cancelEn: "Free cancellation before Dec 22 ($0 today)",
+    freeCancelKnown: true,
+    gatedGarage: false,
+    lat: 34.0953,
+    lng: -118.1270,
+    prosZh: [
+      "中餐天堂！紧邻 Lunasia、Rosemead、Monterey Park，去 Old Pasadena 仅 10–15 分钟",
+      "2.5 卫浴设计，安静住宅区，12月22日前免费取消灵活度最高",
+      "去 Santa Anita Park (Enchant Christmas) 仅 15–22 分钟"
+    ],
+    prosEn: [
+      "Steps from SGV Chinese dining (Lunasia, Rosemead, Monterey Park) & 10–15 min to Old Pasadena",
+      "2.5 bathrooms, quiet residential neighborhood, flexible free cancellation until Dec 22",
+      "Only 15–22 min to Santa Anita Park (Enchant Christmas)"
+    ],
+    caveatsZh: [
+      "评分 4.56★ 且仅 9 条评价，稳定性不如 Little Tokyo Superhost",
+      "仅比 Little Tokyo 便宜 $78，但 Day 3 去 Santa Monica / Venice 单程多开 15–20 分钟",
+      "Day 5 返程需向西穿过 DTLA 上 US-101 N（额外 +12 分钟）"
+    ],
+    caveatsEn: [
+      "Lower rating (4.56★) with only 9 reviews compared to Little Tokyo's 4.91★ Superhost",
+      "Only $78 cheaper than Little Tokyo while adding 30–40 min round-trip on Westside Day 3",
+      "Day 5 departure crosses DTLA west to reach US-101 N (+12 min)"
+    ],
+    day1EveningZh: "入住后 5 分钟内抵达 Alhambra W Main St（Lunasia / 各类中餐奶茶），或驾车 15 分钟去 Glendale The Americana at Brand 看百英尺圣诞树。",
+    day1EveningEn: "5 min from Alhambra W Main St dining & boba, or 15 min drive to Glendale's The Americana at Brand holiday tree.",
+    drives: {
+      sgv: { mi: "2–5 mi", min: [6, 12] },
+      pasadena: { mi: "5 mi", min: [10, 15] },
+      enchant: { mi: "10 mi", min: [15, 22] },
+      santamonica: { mi: "24 mi", min: [35, 55] },
+      sawtelle: { mi: "21 mi", min: [30, 48] },
+      venice: { mi: "25 mi", min: [38, 58] },
+      ktown: { mi: "12 mi", min: [20, 30] },
+      universal: { mi: "16 mi", min: [22, 32] },
+      getty: { mi: "23 mi", min: [34, 50] },
+      grove: { mi: "16 mi", min: [25, 38] },
+      griffith: { mi: "13 mi", min: [22, 32] },
+      sb: { mi: "103 mi", min: [105, 128], noteZh: "需向西穿过 DTLA 上 101 N (+12 min)", noteEn: "Cross DTLA west to US-101 N (+12 min)" }
+    }
+  },
+  {
+    id: "central-alameda",
+    rank: 3,
+    recommended: false,
+    name: "Private 2BR Home w Patio & Free Parking",
+    shortName: "Central Alameda",
+    zhArea: "Central Alameda (DTLA 南侧)",
+    enArea: "Central Alameda (South of DTLA)",
+    host: "Anita (2 yrs hosting)",
+    price4Nights: 939,
+    origPrice: 1077,
+    rating: 4.79,
+    reviews: 72,
+    bedsBaths: "2BR / 2BA (2 Queen · 1套卫 + 1公卫)",
+    maxGuests: 4,
+    wifi: "258 Mbps",
+    parkingType: "Free Driveway (2 spaces · Host Turo access)",
+    parkingZh: "车道 2 车位（注意：房东车库停有 Turo 租车需偶尔进出挪车）",
+    parkingEn: "2 driveway spaces (Host occasionally accesses garage for Turo rental car)",
+    cancelZh: "12月18日前免费取消（今日 $0）",
+    cancelEn: "Free cancellation before Dec 18 ($0 today)",
+    freeCancelKnown: true,
+    gatedGarage: false,
+    lat: 34.0068,
+    lng: -118.2485,
+    prosZh: [
+      "12月18日前免费取消，价格比 Little Tokyo 便宜 $131，72 条评价 4.79★",
+      "带围栏庭院、258 Mbps Wi-Fi、65 寸 4K 电视含 Disney+/Hulu/Max"
+    ],
+    prosEn: [
+      "Free cancellation until Dec 18, $131 less than Little Tokyo, 4.79★ across 72 reviews",
+      "Fenced yard, 258 Mbps Wi-Fi, 65\" 4K TV with Disney+/Hulu/Max"
+    ],
+    caveatsZh: [
+      "不推荐首选：位于工业与工人阶层混合区（非步行友好区），房源明确提示通勤火车鸣笛及假日邻里噪音",
+      "第二间卫浴为走廊共享卫浴（非套内独卫），卧室仅风扇+移动取暖器（仅客厅有分体空调）",
+      "房东住后院且在车库运营 Turo 车辆，偶尔需进入车道挪车"
+    ],
+    caveatsEn: [
+      "Not recommended as #1: industrial/working-class urban area with commuter train horns & holiday noise disclaimer",
+      "2nd bathroom is a shared hallway bath (not en-suite); bedrooms rely on fans/space heaters (mini-split in living room only)",
+      "Owner occupies back unit and occasionally moves a Turo car from the garage"
+    ],
+    day1EveningZh: "周边非步行街区，建议抵达后驾车 10–12 分钟前往 DTLA 小东京或 Arts District 吃晚餐。",
+    day1EveningEn: "Neighborhood is not walkable — drive 10–12 min north to Little Tokyo or Arts District for dinner.",
+    drives: {
+      sgv: { mi: "10–13 mi", min: [18, 25] },
+      pasadena: { mi: "13 mi", min: [18, 25] },
+      enchant: { mi: "20 mi", min: [25, 35] },
+      santamonica: { mi: "17 mi", min: [25, 40] },
+      sawtelle: { mi: "14 mi", min: [22, 35] },
+      venice: { mi: "17 mi", min: [28, 45] },
+      ktown: { mi: "6 mi", min: [14, 22] },
+      universal: { mi: "14 mi", min: [20, 30] },
+      getty: { mi: "17 mi", min: [26, 40] },
+      grove: { mi: "9 mi", min: [20, 30] },
+      griffith: { mi: "12 mi", min: [22, 32] },
+      sb: { mi: "99 mi", min: [102, 125], noteZh: "需北上穿过 DTLA 枢纽 (+10 min)", noteEn: "Head north through DTLA interchange (+10 min)" }
+    }
+  },
+  {
+    id: "el-monte",
+    rank: 4,
+    recommended: false,
+    name: "#7B Brand New House 2b2b w/ Yard",
+    shortName: "El Monte",
+    zhArea: "El Monte (东谷)",
+    enArea: "El Monte (East SGV)",
+    host: "Wayne (9 yrs hosting)",
+    price4Nights: 761,
+    origPrice: 761,
+    rating: 4.66,
+    reviews: 41,
+    bedsBaths: "2BR / 2BA (3 beds · 全新家具)",
+    maxGuests: 4,
+    wifi: "Wi-Fi included",
+    parkingType: "Free Parking on Premises",
+    parkingZh: "免费院内停车 + 独立主屋（同院另有 ADU 租客，出入口完全独立）",
+    parkingEn: "Free on-premises parking; standalone main house (separate ADU tenant on lot)",
+    cancelZh: "结账页确认退改条款",
+    cancelEn: "Confirm cancellation policy at checkout",
+    freeCancelKnown: false,
+    gatedGarage: false,
+    lat: 34.0686,
+    lng: -118.0276,
+    prosZh: [
+      "预算最省：4 晚仅 $761（比 Little Tokyo 省 $309），全新家具与独立主屋",
+      "距 Santa Anita Park (Enchant) 仅 7 英里 (12–18 分钟)，距 Rosemead 中餐极近"
+    ],
+    prosEn: [
+      "Lowest budget: $761 for 4 nights ($309 less than Little Tokyo), brand-new furnishings",
+      "Closest to Santa Anita Park Enchant (7 mi / 12–18 min) and Rosemead Chinese food"
+    ],
+    caveatsZh: [
+      "地理位置最偏东：Day 3 去 Santa Monica / Venice 单程 45–68 分钟，Day 4 去环球影城往返耗时长",
+      "Day 5 返程需横穿整个洛杉矶盆地上 US-101 N（额外 +20–25 分钟）",
+      "房源措辞强硬警示邻里对夜间噪音极为敏感"
+    ],
+    caveatsEn: [
+      "Furthest east: 45–68 min each way to Santa Monica/Venice on Day 3 and 28–42 min to Universal on Day 4",
+      "Day 5 departure crosses entire LA basin to reach US-101 N (+20–25 min)",
+      "Strict quiet-hours warning regarding noise-sensitive neighbors"
+    ],
+    day1EveningZh: "入住后可就近去 Rosemead Valley Blvd 吃宵夜/烤串或回屋早休息，为次日充电。",
+    day1EveningEn: "Grab nearby SGV dinner along Valley Blvd in Rosemead or unwind at the house after the I-5 drive.",
+    drives: {
+      sgv: { mi: "4–7 mi", min: [10, 16] },
+      pasadena: { mi: "11 mi", min: [16, 22] },
+      enchant: { mi: "7 mi", min: [12, 18] },
+      santamonica: { mi: "30 mi", min: [45, 65] },
+      sawtelle: { mi: "27 mi", min: [40, 60] },
+      venice: { mi: "31 mi", min: [48, 68] },
+      ktown: { mi: "18 mi", min: [26, 38] },
+      universal: { mi: "22 mi", min: [28, 42] },
+      getty: { mi: "29 mi", min: [42, 60] },
+      grove: { mi: "22 mi", min: [32, 48] },
+      griffith: { mi: "19 mi", min: [28, 40] },
+      sb: { mi: "110 mi", min: [115, 140], noteZh: "需横穿盆地向西 (+20–25 min)", noteEn: "Cross LA basin west to US-101 N (+20–25 min)" }
+    }
+  }
+];
+
+// Reference benchmarks from earlier Glendale vs Burbank comparison
+const REF_AREAS = [
+  {
+    name: "Glendale (历史备选参考)",
+    enName: "Glendale (Reference Benchmark)",
+    drives: {
+      sgv: "12–16 mi · 18–28 min",
+      pasadena: "7–8 mi · 10–15 min",
+      enchant: "16–17 mi · 20–30 min",
+      santamonica: "21–24 mi · 35–55 min",
+      sawtelle: "19–22 mi · 32–50 min",
+      venice: "22–25 mi · 38–58 min",
+      ktown: "7–9 mi · 15–25 min",
+      universal: "7–9 mi · 12–18 min",
+      sb: "90 mi · 90–110 min (直连 CA-134→101 N)"
+    }
+  },
+  {
+    name: "Burbank (历史备选参考)",
+    enName: "Burbank (Reference Benchmark)",
+    drives: {
+      sgv: "16–20 mi · 22–32 min",
+      pasadena: "11–12 mi · 15–20 min",
+      enchant: "20–23 mi · 25–35 min",
+      santamonica: "18–23 mi · 35–55 min",
+      sawtelle: "17–20 mi · 30–48 min",
+      venice: "21–24 mi · 38–58 min",
+      ktown: "9–12 mi · 20–30 min",
+      universal: "4–6 mi · 10–15 min",
+      sb: "86 mi · 85–105 min (紧邻 US-101 N)"
+    }
+  }
+];
+
+const SGV_RESTAURANTS = {
+  jirong: {
+    id: "jirong",
+    name: "Ji Rong Peking Duck (吉荣烤鸭)",
+    area: "Rosemead",
+    address: "8450 E Valley Blvd, Rosemead, CA 91770",
+    phone: "(626) 280-8600",
+    hours: "Mon–Fri 11:30 AM–3:30 PM, 5:00–9:00 PM (Verify Dec 24)",
+    badgeZh: "北京烤鸭首选 · 需提前预留鸭子",
+    badgeEn: "Top Peking Duck Pick · Pre-order Required",
+    estCost: "$95–$120 (2人含烤鸭)",
+    url: "https://www.jirongpekingduck.com/",
+    mapUrl: "https://www.google.com/maps/search/?api=1&query=Ji+Rong+Peking+Duck+8450+E+Valley+Blvd+Rosemead+CA",
+    lat: 34.0797,
+    lng: -118.0847,
+    parking: {
+      avail: "Moderate (午市高峰 12:00–1:00 PM 较满)",
+      lot: "Valley Blvd 8450 商业广场地面停车场 (与 888 Seafood 共用)",
+      type: "免费广场停车 (Free Surface Plaza Lot)",
+      cost: "$0 (Free)",
+      walk: "1–2 min (广场内直达店门)",
+      hours: "商场营业时段；避开明确标示的商户专属车位",
+      advance: "无需提前预订车位",
+      diff: "Moderate",
+      tip: "建议 11:30 AM 开门即到，车位充足且免排队；若满可停广场后排或临近侧街。",
+      parkMap: "https://www.google.com/maps/search/?api=1&query=8450+E+Valley+Blvd+Rosemead+CA+91770"
+    },
+    reservation: {
+      required: "Depends (烤鸭强烈建议提前 24h 致电预留)",
+      recommended: "Yes (平安夜强烈建议电话订位+预留烤鸭)",
+      ticket: "No",
+      timed: "No",
+      deadline: "提前 24 小时致电 (626) 280-8600（最晚提前 2 小时）",
+      price: "~$95–$120 / 2人 (估算)",
+      url: "https://www.jirongpekingduck.com/",
+      status: "Not Checked — 需电话确认 12/24 营业与预留烤鸭"
+    },
+    notes: [
+      "烤鸭现烤耗时，强烈建议 12/23 提前 24 小时致电预留一只并确认 12/24 平安夜是否正常午市营业。",
+      "两人吃整只烤鸭分量足，可打包剩余鸭架/椒盐鸭骨带回 Airbnb 当夜宵。",
+      "午市 11:30 AM 入座翻台最快，能为下午 Old Pasadena 留出充裕时间。"
+    ]
+  },
+  duckhouse: {
+    id: "duckhouse",
+    name: "Duck House Restaurant (鹿鼎记)",
+    area: "Monterey Park",
+    address: "501 S Atlantic Blvd, Monterey Park, CA 91754",
+    phone: "(626) 284-3227",
+    hours: "Tue–Sun 11:30 AM–3:00 PM, 5:00–9:30 PM (Closed Mon · Verify Dec 24)",
+    badgeZh: "老牌台式烤鸭三吃 · 支持 Tock 订位",
+    badgeEn: "Classic 3-Course Duck · Tock Reservations",
+    estCost: "$90–$115 (2人)",
+    url: "https://www.duckshouse.com/",
+    mapUrl: "https://www.google.com/maps/search/?api=1&query=Duck+House+501+S+Atlantic+Blvd+Monterey+Park+CA",
+    lat: 34.0574,
+    lng: -118.1342,
+    parking: {
+      avail: "Moderate (午间较紧张)",
+      lot: "501 S Atlantic Blvd 餐厅专属/商业广场停车场",
+      type: "免费地面停车 (Free Surface Lot)",
+      cost: "$0 (Free)",
+      walk: "1 min (门前及侧后方车位)",
+      hours: "仅限顾客用餐期间停放，无夜间停车",
+      advance: "无需提前预订车位",
+      diff: "Moderate",
+      tip: "Atlantic Blvd 车流大，建议右转进场；11:30 AM 前抵达最轻松。",
+      parkMap: "https://www.google.com/maps/search/?api=1&query=501+S+Atlantic+Blvd+Monterey+Park+CA+91754"
+    },
+    reservation: {
+      required: "Depends (烤鸭需提前预订)",
+      recommended: "Yes (可通过 Tock 或电话预约)",
+      ticket: "No",
+      timed: "No",
+      deadline: "提前 1–3 天通过 Tock 或电话 (626) 284-3227 预订",
+      price: "~$90–$115 / 2人 (估算)",
+      url: "https://www.exploretock.com/duckhouse/search/",
+      status: "Not Checked — 需确认 12/24 营业时间"
+    },
+    notes: [
+      "招牌六味秘制酱料与烤鸭三吃，周一公休，12/24 为周四正常开门但需核实平安夜是否提前打烊。",
+      "支持 Tock 在线预约，订位体验比纯电话更方便。"
+    ]
+  },
+  lunasia: {
+    id: "lunasia",
+    name: "Lunasia Dim Sum House (凯悦轩 · 米其林推荐)",
+    area: "Alhambra",
+    address: "500 W Main St, Alhambra, CA 91801",
+    phone: "(626) 308-3222",
+    hours: "Mon–Fri 10:30 AM–8:30 PM (Verify Dec 24)",
+    badgeZh: "米其林推荐早茶 · 停车最轻松",
+    badgeEn: "Michelin Guide Dim Sum · Easiest Parking",
+    estCost: "$65–$90 (2人早茶)",
+    url: "https://www.lunasiadimsum.com/pages/reservations",
+    mapUrl: "https://www.google.com/maps/search/?api=1&query=Lunasia+Dim+Sum+House+500+W+Main+St+Alhambra+CA",
+    lat: 34.0942,
+    lng: -118.1322,
+    parking: {
+      avail: "High (紧邻大型免费市政停车楼)",
+      lot: "Alhambra Downtown Public Parking Structure (1st St & Main St / Chapel Ave)",
+      type: "免费市政多层车库 (Free Public Garage)",
+      cost: "$0 (Free)",
+      walk: "2–3 min",
+      hours: "全天开放，注意 2–4 小时限停标识区域，停顶层或无标区更稳妥",
+      advance: "无需提前预订",
+      diff: "Easy",
+      tip: "Alhambra Main St 停车体验是三家中最友好的，且吃完往北直奔 Old Pasadena 仅 10 分钟！",
+      parkMap: "https://www.google.com/maps/search/?api=1&query=500+W+Main+St+Alhambra+CA+91801+parking"
+    },
+    reservation: {
+      required: "No",
+      recommended: "Yes (官网可提前最多 1 个月预约)",
+      ticket: "No",
+      timed: "No",
+      deadline: "提前 3–7 天官网或致电 (626) 308-3222",
+      price: "~$65–$90 / 2人 (估算)",
+      url: "https://www.lunasiadimsum.com/pages/reservations",
+      status: "Not Checked — 需确认 12/24 平安夜时段"
+    },
+    notes: [
+      "米其林指南推荐广式茶点（虾饺皇、黑松露烧卖、流沙包口碑极佳），两人点单比整只烤鸭更灵活。",
+      "若选 Alhambra 住宿，这里几乎就在家门口；Pasadena 分店 (865 E Colorado Blvd) 也可作为备选。"
+    ]
+  }
+};
+
+const MAP_PLACES = {
+  bayarea: { id: "bayarea", name: "SF Bay Area (出发/终点)", lat: 37.3688, lng: -122.0363, day: 1, type: "corridor" },
+  santabarbara: { id: "santabarbara", name: "Santa Barbara (Day 5 返程)", lat: 34.4058, lng: -119.6928, day: 5, type: "sb" },
+  sgv: { id: "sgv", name: "SGV 中餐 (Ji Rong / Duck House / Lunasia)", lat: 34.0797, lng: -118.0950, day: 2, type: "food" },
+  pasadena: { id: "pasadena", name: "Old Pasadena (De Lacey Garage)", lat: 34.1456, lng: -118.1517, day: 2, type: "sight" },
+  enchant: { id: "enchant", name: "Enchant Christmas (Santa Anita Park)", lat: 34.1397, lng: -118.0427, day: 2, type: "holiday" },
+  santamonica: { id: "santamonica", name: "Santa Monica Pier & Beach", lat: 34.0094, lng: -118.4973, day: 3, type: "beach" },
+  sawtelle: { id: "sawtelle", name: "Sawtelle Japantown (Tsujita)", lat: 34.0397, lng: -118.4426, day: 3, type: "food" },
+  venice: { id: "venice", name: "Venice Beach & Canals", lat: 33.9850, lng: -118.4695, day: 3, type: "beach" },
+  ktown: { id: "ktown", name: "Koreatown (Park's BBQ)", lat: 34.0537, lng: -118.2915, day: 3, type: "food" },
+  universal: { id: "universal", name: "Universal Studios Hollywood", lat: 34.1381, lng: -118.3534, day: 4, type: "theme" },
+  getty: { id: "getty", name: "The Getty Center (Day 4 备选)", lat: 34.0780, lng: -118.4741, day: 4, type: "alt" },
+  grove: { id: "grove", name: "The Grove 圣诞集市 (Day 4 备选)", lat: 34.0722, lng: -118.3581, day: 4, type: "alt" },
+  griffith: { id: "griffith", name: "Griffith Observatory (Day 4 备选)", lat: 34.1184, lng: -118.3004, day: 4, type: "alt" }
+};
+
+const DEFAULT_CHECKLIST = [
+  { id: "chk-airbnb", cat: "住宿 / Stay", titleZh: "确认并预订 4 晚 Airbnb (推荐 Little Tokyo $1,070)，核对退改截止日期", titleEn: "Book 4-night Airbnb (Top pick: Little Tokyo $1,070) & verify cancellation cutoff", deadline: "尽快 / ASAP", priority: "high", status: "not_booked", url: AIRBNB_WISHLIST_URL },
+  { id: "chk-enchant", cat: "圣诞活动 / Holiday", titleZh: "预订 12/24 Enchant Christmas 定时入场票 + Santa Anita Park 预付停车票 ($25)", titleEn: "Book Dec 24 Enchant Christmas timed entry + Santa Anita parking add-on ($25)", deadline: "提前 2 周 / 2 wks prior", priority: "high", status: "not_booked", url: "https://www.enchantchristmas.com/los-angeles/" },
+  { id: "chk-ush", cat: "主题公园 / Theme Park", titleZh: "预订 12/26 Universal Studios Hollywood 门票 (或关闭环球后预约 Getty Center 免费时段)", titleEn: "Buy Dec 26 Universal Studios tickets (or book free Getty Center timed entry if toggled off)", deadline: "提前 1–2 周 / 1–2 wks prior", priority: "high", status: "not_booked", url: "https://store.universalstudioshollywood.com/" },
+  { id: "chk-parks", cat: "圣诞节餐饮 / Dec 25", titleZh: "预订 12/25 圣诞节晚餐：Park's BBQ (Minitable/电话确认圣诞营业时间)", titleEn: "Reserve Dec 25 Christmas dinner at Park's BBQ (confirm 2026 Christmas Day hours)", deadline: "提前 1–2 周 / 1–2 wks prior", priority: "high", status: "not_booked", url: "https://parksbbq.com/" },
+  { id: "chk-duck", cat: "平安夜午餐 / Dec 24", titleZh: "提前 24 小时致电 Ji Rong (626-280-8600) 预留烤鸭，或 Tock 订 Duck House / 官网订 Lunasia", titleEn: "Call Ji Rong 24h ahead to reserve Peking Duck (or book Duck House on Tock / Lunasia online)", deadline: "12/22–12/23", priority: "medium", status: "need_confirm", url: "https://www.jirongpekingduck.com/" },
+  { id: "chk-sawtelle", cat: "圣诞节餐饮 / Dec 25", titleZh: "电话核实 12/25 Sawtelle (Tsujita) 是否开门；若休息则启用 Little Tokyo / SGV 备选", titleEn: "Call Tsujita Sawtelle to confirm Dec 25 hours; keep Little Tokyo / SGV backup ready", deadline: "12/22–12/23", priority: "medium", status: "need_confirm", url: "https://www.tsujita.com/" },
+  { id: "chk-weather", cat: "自驾与天气 / Road", titleZh: "出发前 48h 检查 LA/SB 降雨预报与 I-5 Grapevine (Tejon Pass) Caltrans 路况", titleEn: "Check 48h LA/SB rain forecast & I-5 Grapevine (Tejon Pass) Caltrans road conditions", deadline: "12/21–12/22", priority: "medium", status: "need_confirm", url: "https://quickmap.dot.ca.gov/" },
+  { id: "chk-car", cat: "行前准备 / Prep", titleZh: "检查胎压/雨刷、备好少量现金 ($40 供 Valet/停车)、保暖外套与折叠伞", titleEn: "Check tire pressure/wipers, pack $40 cash for valet/parking, warm layers & compact umbrella", deadline: "12/22 晚 / Eve", priority: "low", status: "not_booked", url: "" }
+];
+
+/* ============================================================================
+ * STATE MANAGEMENT (localStorage + URL Hash + Export Snapshot)
+ * ========================================================================== */
+
+const DEFAULT_STATE = {
+  lang: "zh",
+  activeTab: "overview",
+  activeDay: "all",
+  activeStayId: "little-tokyo",
+  selectedSgv: "jirong",
+  holidayTraffic: false,
+  stayFilter: "all",
+  mapMode: "la", // 'la' | 'corridor'
+  mapDayFilter: "all",
+  selectedMapPin: "little-tokyo",
+  toggles: {
+    universal: true,
+    enchant: true,
+    sawtelle: true,
+    venice: true,
+    koreatown: true,
+    expressPass: false
+  },
+  costs: {
+    airbnb: 1070,
+    airbnbManual: false,
+    fuel: 150,
+    food: 550,
+    enchantTicketPerPerson: 45,
+    enchantParking: 25,
+    universalTicketPerPerson: 155,
+    universalParking: 40,
+    universalExpressPerPerson: 165,
+    altDayParking: 35,
+    otherParking: 55,
+    misc: 120
+  },
+  customStayUrls: {},
+  customStayNotes: {},
+  checklist: DEFAULT_CHECKLIST,
+  openAccordions: {}
+};
+
+function loadInitialState() {
+  // 1. Check baked snapshot state (for exported HTML)
+  if (window.__BAKED_STATE__) {
+    return mergeDeep(structuredClone(DEFAULT_STATE), window.__BAKED_STATE__);
+  }
+  // 2. Check URL hash state (#s=base64)
+  try {
+    const hash = window.location.hash || "";
+    if (hash.startsWith("#s=")) {
+      const json = decodeURIComponent(escape(atob(hash.slice(3))));
+      const parsed = JSON.parse(json);
+      return mergeDeep(structuredClone(DEFAULT_STATE), parsed);
+    }
+  } catch (e) { /* ignore malformed hash */ }
+  // 3. Check localStorage
+  try {
+    const saved = localStorage.getItem("la_xmas_2026_state_v2");
+    if (saved) {
+      return mergeDeep(structuredClone(DEFAULT_STATE), JSON.parse(saved));
+    }
+  } catch (e) { /* ignore storage restrictions */ }
+  return structuredClone(DEFAULT_STATE);
+}
+
+function mergeDeep(target, source) {
+  if (!source || typeof source !== "object") return target;
+  for (const key of Object.keys(source)) {
+    if (Array.isArray(source[key])) {
+      target[key] = source[key];
+    } else if (source[key] && typeof source[key] === "object" && target[key] && typeof target[key] === "object") {
+      mergeDeep(target[key], source[key]);
+    } else if (source[key] !== undefined) {
+      target[key] = source[key];
+    }
+  }
+  return target;
+}
+
+let state = loadInitialState();
+
+function saveState() {
+  try {
+    localStorage.setItem("la_xmas_2026_state_v2", JSON.stringify(state));
+  } catch (e) { /* ignore */ }
+}
+
+function getActiveStay() {
+  return STAYS.find(s => s.id === state.activeStayId) || STAYS[0];
+}
+
+function formatDrive(stay, destKey) {
+  const d = stay.drives[destKey];
+  if (!d) return "—";
+  const add = state.holidayTraffic ? 20 : 0;
+  const lo = d.min[0] + Math.round(add * 0.75);
+  const hi = d.min[1] + add;
+  return `${d.mi} · ${lo}–${hi} min`;
+}
+
+function computeBudget() {
+  const c = state.costs;
+  const t = state.toggles;
+  const stay = getActiveStay();
+  const accommodation = c.airbnbManual ? Number(c.airbnb || 0) : stay.price4Nights;
+  const fuel = Number(c.fuel || 0);
+  const food = Number(c.food || 0);
+  const enchantAdmission = t.enchant ? Number(c.enchantTicketPerPerson || 0) * 2 : 0;
+  const enchantParking = t.enchant ? Number(c.enchantParking || 0) : 0;
+  const universalAdmission = t.universal ? Number(c.universalTicketPerPerson || 0) * 2 : 0;
+  const universalExpress = (t.universal && t.expressPass) ? Number(c.universalExpressPerPerson || 0) * 2 : 0;
+  const day4Parking = t.universal ? Number(c.universalParking || 0) : Number(c.altDayParking || 0);
+  const otherParking = Number(c.otherParking || 0);
+  const misc = Number(c.misc || 0);
+
+  const attractionsTotal = enchantAdmission + universalAdmission + universalExpress;
+  const parkingTotal = enchantParking + day4Parking + otherParking;
+  const foodFuelTotal = food + fuel;
+  const total = accommodation + attractionsTotal + parkingTotal + foodFuelTotal + misc;
+
+  // Scenarios
+  const minScenario = Math.round(
+    Math.min(accommodation, 761) +
+    fuel * 0.9 +
+    food * 0.8 +
+    (t.enchant ? 29 * 2 + 25 : 0) +
+    (t.universal ? 135 * 2 + 40 : 25) +
+    otherParking * 0.7 +
+    misc * 0.6
+  );
+  const highScenario = Math.round(
+    total +
+    (t.universal && !t.expressPass ? 165 * 2 : 0) +
+    food * 0.25 +
+    65 + // valet & holiday surge parking
+    80   // souvenirs / holiday drinks
+  );
+
+  return {
+    accommodation,
+    fuel,
+    food,
+    enchantAdmission,
+    enchantParking,
+    universalAdmission,
+    universalExpress,
+    day4Parking,
+    otherParking,
+    misc,
+    attractionsTotal,
+    parkingTotal,
+    foodFuelTotal,
+    total,
+    perPerson: Math.round(total / 2),
+    minScenario,
+    highScenario
+  };
+}
+
+function showToast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.classList.remove("hidden");
+  clearTimeout(window.__toastTimer);
+  window.__toastTimer = setTimeout(() => el.classList.add("hidden"), 3200);
+}
+
+function t(zh, en) {
+  return state.lang === "zh" ? zh : en;
+}
+
+/* ============================================================================
+ * BUILD DYNAMIC 5-DAY ITINERARY (SYNCED TO ACTIVE STAY & TOGGLES)
+ * ========================================================================== */
+
+function buildDaysData() {
+  const stay = getActiveStay();
+  const sgv = SGV_RESTAURANTS[state.selectedSgv] || SGV_RESTAURANTS.jirong;
+  const holidayAdd = state.holidayTraffic ? " (+假日缓冲)" : "";
+
+  const day1 = {
+    day: 1,
+    date: "Wed, Dec 23",
+    titleZh: "Day 1 · 湾区 → I-5 南下直达 LA 入住（不停 Santa Barbara）",
+    titleEn: "Day 1 · Bay Area → I-5 South Direct to LA Check-In (No SB Stop)",
+    tagZh: "去程直达 · 约 350 mi",
+    tagEn: "Direct Outbound · ~350 mi",
+    weatherZh: "LA 夜间 46–54°F · 晴朗偏凉",
+    weatherEn: "LA Eve 46–54°F · Clear & crisp",
+    routeMapUrl: `https://www.google.com/maps/dir/San+Jose,+CA/Kettleman+City,+CA/${encodeURIComponent(stay.enArea + ", CA")}`,
+    stops: [
+      {
+        id: "d1-drive",
+        time: "12:30–18:30",
+        title: t("SF 湾区出发 → I-5 South 直奔洛杉矶", "Depart SF Bay Area → I-5 South Direct to LA"),
+        area: "Bay Area → I-5 South → Tejon Pass",
+        duration: "5.5–6.5 hrs",
+        driveFromPrev: t("全程约 350–380 mi（视湾区起点）", "~350–380 mi total from Bay Area"),
+        estCost: t("油费约 $75（含在总油费内）", "~$75 fuel (in trip fuel budget)"),
+        mapUrl: "https://www.google.com/maps/dir/San+Jose,+CA/Los+Angeles,+CA/",
+        parking: {
+          avail: "High (I-5 沿途服务区)",
+          lot: "Kettleman City (Bravo Farms / In-N-Out) 或 Harris Ranch 休息加油站",
+          type: "免费服务区停车 (Free Rest / Fuel Lot)",
+          cost: "$0 (Free)",
+          walk: "1 min",
+          hours: "24 Hours",
+          advance: "不需要",
+          diff: "Easy",
+          tip: "建议在 Kettleman City (约半程) 统一加油、上洗手间并吃简餐，切勿拖到 Grapevine 爬坡段再找油站。",
+          parkMap: "https://www.google.com/maps/search/?api=1&query=Bravo+Farms+Kettleman+City+CA"
+        },
+        reservation: {
+          required: "No",
+          recommended: "No",
+          ticket: "No",
+          timed: "No",
+          deadline: "出发前查 Caltrans 路况",
+          price: "油费估算 $75 单程",
+          url: "https://quickmap.dot.ca.gov/",
+          status: "出发前 24h 实时查看"
+        },
+        notes: [
+          "严格执行去程直达策略：走 I-5 South 比 US-101 快 1–1.5 小时，将 Santa Barbara 完整留给 12/27 返程。",
+          "12/23 为圣诞节前出行高峰日，尽量 12:30 PM 前离湾，避开傍晚 5 点后 LA 市区下班高峰。",
+          "冬季翻越 I-5 Tejon Pass (Grapevine, 海拔 4,144 ft) 若遇强冷空气可能大雾或结冰，出发前务必打开 Caltrans QuickMap 确认畅通。"
+        ]
+      },
+      {
+        id: "d1-checkin",
+        time: "18:30–21:00",
+        title: t(`入住当前基地：${stay.shortName} & 就近晚餐`, `Check-In Active Base: ${stay.shortName} & Local Dinner`),
+        area: stay.zhArea,
+        duration: "Evening",
+        driveFromPrev: t("直接抵达房源车库/车道", "Direct arrival at Airbnb"),
+        estCost: t(`住宿 4 晚 $${stay.price4Nights} · 晚餐约 $60–$80`, `4-night stay $${stay.price4Nights} · Dinner ~$60–$80`),
+        mapUrl: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(stay.enArea + ", California")}`,
+        parking: {
+          avail: "Dedicated (房源自带)",
+          lot: stay.name,
+          type: stay.parkingType,
+          cost: "$0 (包含在房费内)",
+          walk: "0–2 min",
+          hours: "24/7 入住期间专用",
+          advance: "入住前通过 Airbnb App 获取车库门禁/遥控或车道停放指引",
+          diff: stay.id === "central-alameda" ? "Moderate" : "Easy",
+          tip: t(stay.parkingZh, stay.parkingEn),
+          parkMap: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(stay.enArea + ", CA")}`
+        },
+        reservation: {
+          required: "Yes (Airbnb 必须提前预订)",
+          recommended: "Yes",
+          ticket: "No",
+          timed: "Self Check-in (通常 3:00–4:00 PM 后)",
+          deadline: "越早越好（圣诞黄金周 2B2B 房源紧俏）",
+          price: `$${stay.price4Nights} / 4 晚 (Airbnb 实时页面报价)`,
+          url: state.customStayUrls[stay.id] || AIRBNB_WISHLIST_URL,
+          status: "Not Checked — 请在 Airbnb 确认下单"
+        },
+        notes: [
+          t(stay.day1EveningZh, stay.day1EveningEn),
+          "抵达当晚切忌贪多赶景点；早点安顿行李、去超市买好次日早餐与车用饮用水，保证后续三天精力。",
+          t(`退改提示：${stay.cancelZh}`, `Cancellation note: ${stay.cancelEn}`)
+        ]
+      }
+    ]
+  };
+
+  const day2Stops = [
+    {
+      id: "d2-sgv",
+      time: "11:30–13:00",
+      title: t(`SGV 圣盖博谷地道中餐：${sgv.name}`, `SGV Authentic Chinese Lunch: ${sgv.name}`),
+      area: `${sgv.area} · San Gabriel Valley`,
+      duration: "1.5 hrs",
+      driveFromPrev: `${t("从", "From")} ${stay.shortName}: ${formatDrive(stay, "sgv")}${holidayAdd}`,
+      estCost: sgv.estCost,
+      mapUrl: sgv.mapUrl,
+      isSgvSelector: true,
+      parking: sgv.parking,
+      reservation: sgv.reservation,
+      notes: sgv.notes
+    },
+    {
+      id: "d2-pasadena",
+      time: "13:30–16:15",
+      title: t("Old Pasadena 老城漫步 & 咖啡甜点", "Old Pasadena Historic Stroll & Holiday Shops"),
+      area: "Old Pasadena (Colorado Blvd & One Colorado)",
+      duration: "2.5–3 hrs",
+      driveFromPrev: t("从 SGV 中餐区出发：~7–9 mi · 14–22 min", "From SGV Lunch: ~7–9 mi · 14–22 min"),
+      estCost: t("停车 $1–$3 · 咖啡甜点约 $25", "Parking $1–$3 · Coffee/treats ~$25"),
+      mapUrl: "https://www.google.com/maps/search/?api=1&query=One+Colorado+Old+Pasadena+CA",
+      parking: {
+        avail: "High (三大市政立体停车楼车位充足)",
+        lot: "De Lacey Garage (45 S De Lacey Ave) 或 Schoolhouse Garage (33 E Green St)",
+        type: "付费市政立体车库 (Paid Public Garage)",
+        cost: "前 2 小时仅 $1，之后 $2/hr，日封顶 $12（已核实 2026 费率）",
+        walk: "2–4 min 直达 Colorado Blvd & One Colorado 中庭",
+        hours: "24 Hours 开放",
+        advance: "无需提前预订",
+        diff: "Easy",
+        tip: "强烈优先选 De Lacey / Schoolhouse / Marriott 三个市政 Park & Walk 车库（前2小时 $1），避开路边高价私人停车场！",
+        parkMap: "https://www.google.com/maps/search/?api=1&query=De+Lacey+Parking+Facility+45+S+De+Lacey+Ave+Pasadena+CA"
+      },
+      reservation: {
+        required: "No",
+        recommended: "No (逛街自由行；热门餐厅除外)",
+        ticket: "No",
+        timed: "No",
+        deadline: "无",
+        price: "免费逛街 · 停车 $1–$3",
+        url: "https://www.oldpasadena.org/",
+        status: "公共街区全天开放（12/24 部分小店下午 4–5 点提前关门）"
+      },
+      notes: [
+        "12/24 平安夜许多独立精品店会在下午 4:00–5:00 PM 提前打烊，正好衔接 4:30 PM 启程前往 Santa Anita Park。",
+        "推荐打卡点：One Colorado 砖石中庭圣诞树、Colorado Blvd 历史建筑、Pasadena City Hall（步行或顺路 3 分钟拍照）。",
+        "下午 4:48 PM 左右日落，出门前记得在车里备好晚上去 Enchant 的厚外套与围巾！"
+      ]
+    }
+  ];
+
+  if (state.toggles.enchant) {
+    day2Stops.push({
+      id: "d2-enchant",
+      time: "17:00–20:15",
+      title: t("Enchant Christmas 巨型圣诞灯光迷宫", "Enchant Christmas Light Maze at Santa Anita Park"),
+      area: "Santa Anita Park · 285 W Huntington Dr, Arcadia",
+      duration: "2.5–3 hrs",
+      driveFromPrev: t("从 Old Pasadena 沿 I-210 E：~8 mi · 15–22 min（平安夜入场前建议多留 15 min）", "From Old Pasadena via I-210 E: ~8 mi · 15–22 min (+15m holiday buffer)"),
+      estCost: t(`门票估算 $${state.costs.enchantTicketPerPerson}/人 × 2 + 停车 $${state.costs.enchantParking}`, `Est. $${state.costs.enchantTicketPerPerson}/pp × 2 + $${state.costs.enchantParking} parking`),
+      mapUrl: "https://www.google.com/maps/search/?api=1&query=Santa+Anita+Park+285+W+Huntington+Dr+Arcadia+CA",
+      parking: {
+        avail: "Moderate–High (赛马场大型户外停车场，但平安夜入场排队较长)",
+        lot: "Santa Anita Park Event Parking (Gate 3 / Gate 5 off Huntington Dr / Baldwin Ave)",
+        type: "活动专用付费地面停车 (Paid Event Lot)",
+        cost: "$25 / 车（官方附加项；已核实 2026 参考价）",
+        walk: "5–10 min 步行至主入口安检",
+        hours: "随活动开放时段；严禁离场后二次入场 (No Re-entry)",
+        advance: "强烈推荐购票时一并在线购买 Parking Pass（现场部分入口可能仅限现金或排队慢）",
+        diff: "Moderate",
+        tip: "务必提前 25–30 分钟抵达赛马场外围！购票后确认邮件中的指定 Gate 编号，按指引驶入可少堵 20 分钟。",
+        parkMap: "https://www.google.com/maps/search/?api=1&query=Santa+Anita+Park+Gate+3+Arcadia+CA"
+      },
+      reservation: {
+        required: "Yes (必须提前购票并选定时入场时段)",
+        recommended: "Yes (12/24 黄金时段极易售罄)",
+        ticket: "Yes (GA 约 $29–$45+/人，随日期浮动)",
+        timed: "Yes (按定时窗口入场，入场后不限时)",
+        deadline: "强烈建议提前 1–2 周在线锁定 5:00/5:30 PM 场次",
+        price: "官网基础票 $29 起；平安夜估算 ~$45/人 + $25 停车",
+        url: "https://www.enchantchristmas.com/los-angeles/",
+        status: "2026 季已确认开放 (Nov 20 – Dec 27, 2026) · 需在线确认 12/24 余票"
+      },
+      notes: [
+        "官方已确认 2026 季运营至 12 月 27 日！全户外 10 英亩灯光迷宫 + 圣诞集市 + 现场音乐；滑冰道/雪滑梯/摩天轮为额外付费项。",
+        "严格安检与包袋限制（尽量带小包/透明包，减少开箱排队），且入场后禁止 Re-entry。",
+        "晚间 Arcadia 户外气温降至 46–52°F (8–11°C)，务必穿羽绒服/厚外套！如遇雨天，请提前查看官网雨天政策。",
+        `返程回 ${stay.shortName}：${formatDrive(stay, "enchant")}。`
+      ]
+    });
+  }
+
+  const day2 = {
+    day: 2,
+    date: "Thu, Dec 24 (Christmas Eve)",
+    titleZh: "Day 2 · 平安夜：SGV 烤鸭/早茶 + Old Pasadena + Enchant 圣诞灯光展",
+    titleEn: "Day 2 · Christmas Eve: SGV Chinese + Old Pasadena + Enchant Christmas",
+    tagZh: "东线顺路 · 零回头路",
+    tagEn: "Eastside Loop · Zero Backtracking",
+    weatherZh: "64–72°F / 晚 47°F · 4:48 PM 日落",
+    weatherEn: "64–72°F / Eve 47°F · Sunset 4:48 PM",
+    routeMapUrl: `https://www.google.com/maps/dir/${encodeURIComponent(stay.enArea + ", CA")}/${encodeURIComponent(sgv.address)}/Old+Pasadena,+CA/Santa+Anita+Park,+Arcadia,+CA`,
+    stops: day2Stops
+  };
+
+  const day3Stops = [
+    {
+      id: "d3-sm",
+      time: "10:00–12:00",
+      title: t("Santa Monica Pier 圣莫尼卡码头 & 海滩漫步", "Santa Monica Pier & Beach Morning Walk"),
+      area: "200 Santa Monica Pier, Santa Monica",
+      duration: "2 hrs",
+      driveFromPrev: `${t("从", "From")} ${stay.shortName}: ${formatDrive(stay, "santamonica")}${holidayAdd}`,
+      estCost: t("免费逛码头 · 停车约 $12–$15", "Free pier entry · Parking ~$12–$15"),
+      mapUrl: "https://www.google.com/maps/search/?api=1&query=Santa+Monica+Pier+CA",
+      parking: {
+        avail: "Moderate (圣诞节上午 10:00 前较空，11:30 后迅速变满)",
+        lot: "推荐 Beach Lot 1 North (1550 Pacific Coast Hwy) 或 Parking Structure 7/8 (320 Broadway)",
+        type: "付费市政海滩停车场 / 立体车库",
+        cost: "Beach Lot 冬季平价约 $12–$15/次；Structure 7/8 前 90 分钟免费，之后约 $2/hr",
+        walk: "Beach Lot 1 North 步行 3–4 min；Structure 7/8 步行 8 min 穿过海景天桥",
+        hours: "码头 6:00 AM–10:00 PM；车库 24h",
+        advance: "无需提前预订（早到即有位）",
+        diff: "Moderate",
+        tip: "不要试图把车开上狭窄的 Pier Deck 木桥停车场（极易堵死且车位极少）！直接停 1550 PCH Beach Lot 1 North 或 Structure 7。",
+        parkMap: "https://www.google.com/maps/search/?api=1&query=1550+Pacific+Coast+Hwy+Santa+Monica+CA+parking"
+      },
+      reservation: {
+        required: "No",
+        recommended: "No",
+        ticket: "No (码头免费；Pacific Park 游乐项目单买)",
+        timed: "No",
+        deadline: "无",
+        price: "免费入场 · 停车 $12–$15",
+        url: "https://www.santamonicapier.org/",
+        status: "公共码头 12/25 开放（部分商户与游乐设施圣诞节可能缩短营业）"
+      },
+      notes: [
+        "12/25 圣诞节上午 I-10 西向车流通常比平时顺畅，10 点前到海边阳光柔和且停车轻松。",
+        "海风清凉（约 58–64°F），建议防风外套 + 墨镜；冬季海水约 60°F (16°C) 仅适合踏浪散步。"
+      ]
+    }
+  ];
+
+  if (state.toggles.sawtelle) {
+    day3Stops.push({
+      id: "d3-sawtelle",
+      time: "12:30–14:00",
+      title: t("Sawtelle Japantown 日式拉面 & 甜品咖啡", "Sawtelle Japantown Ramen / Coffee"),
+      area: "Sawtelle Blvd (Olympic – Santa Monica Blvd)",
+      duration: "1.5 hrs",
+      driveFromPrev: t("从 Santa Monica Pier：~3.8 mi · 10–15 min", "From Santa Monica Pier: ~3.8 mi · 10–15 min"),
+      estCost: t("午餐约 $45–$60 · 停车 $6–$16", "Lunch ~$45–$60 · Parking $6–$16"),
+      mapUrl: "https://www.google.com/maps/search/?api=1&query=Tsujita+LA+Artisan+Noodle+2057+Sawtelle+Blvd+Los+Angeles+CA",
+      parking: {
+        avail: "Tight (LA 最难停车的美食街之一)",
+        lot: "推荐 11340 Olympic Blvd Garage (近 Sawtelle) 或 1950 Sawtelle Blvd Garage / 商业楼地下车库",
+        type: "付费商业车库 / 咪表路边车位",
+        cost: "商业车库约 $10–$16 (SpotHero 可提前锁价)；主街咪表 $1–$2/hr（圣诞节法定假日多数市政咪表免费，但必须核对路牌！）",
+        walk: "2–4 min 步行至 Tsujita / Marugame / Millet Crepe",
+        hours: "各商业车库一般 9:00 AM–9:00 PM；路边严禁过夜",
+        advance: "建议用 SpotHero 查看 11340 Olympic Blvd Garage 或直接停入付费车库省心",
+        diff: "Difficult",
+        tip: "⚠️ 高危拖车预警：Sawtelle 两侧居民小街（如 Beloit Ave、Mississippi Ave、La Grange Ave）大量标有 Preferential Permit Parking Only，无证停放极易被开罚单或拖车！",
+        parkMap: "https://www.google.com/maps/search/?api=1&query=11340+Olympic+Blvd+Garage+Los+Angeles+CA"
+      },
+      reservation: {
+        required: "No (Tsujita / Killer Noodle / Marugame 均为现场排队)",
+        recommended: "No — 但 12/25 必须提前电话核实是否开门！",
+        ticket: "No",
+        timed: "No",
+        deadline: "12/23 致电 Tsujita (424) 248-0217 确认 12/25 是否营业",
+        price: "~$45–$60 / 2人 (估算)",
+        url: "https://www.tsujita.com/",
+        status: "⚠️ Not Checked — 圣诞节当日营业状况存在不确定性"
+      },
+      notes: [
+        "核心美食：Tsujita LA Artisan Noodles (2057 Sawtelle, 沾面王牌)、Tsujita Annex (2050 Sawtelle)、Killer Noodle (2030 Sawtelle)、Millet Crepe 焦糖布丁可丽饼。",
+        "⚠️ 圣诞节备选方案：若 12/25 Sawtelle 多数日料店歇业，立刻改去 Little Tokyo（小东京多家拉面店圣诞营业）或提前前往 Koreatown 吃韩式早午餐/豆腐锅！"
+      ]
+    });
+  }
+
+  if (state.toggles.venice) {
+    day3Stops.push({
+      id: "d3-venice",
+      time: "14:30–16:15",
+      title: t("Venice Beach 威尼斯海滩木栈道 & 威尼斯运河", "Venice Beach Boardwalk, Skate Park & Canals"),
+      area: "Venice Beach & Venice Canals Historic District",
+      duration: "1.5–1.75 hrs",
+      driveFromPrev: state.toggles.sawtelle ? t("从 Sawtelle 出发：~5 mi · 15–22 min", "From Sawtelle: ~5 mi · 15–22 min") : t("从 Santa Monica 沿南海岸：~3 mi · 10–15 min", "From Santa Monica: ~3 mi · 10–15 min"),
+      estCost: t("免费游览 · 停车 $9–$15", "Free · Parking $9–$15"),
+      mapUrl: "https://www.google.com/maps/search/?api=1&query=Venice+Beach+Skatepark+Los+Angeles+CA",
+      parking: {
+        avail: "Moderate",
+        lot: "Venice Beach Main Parking Lot (2100 Ocean Front Walk) 或 Washington Blvd Beach Lot (3100 Washington Blvd)",
+        type: "付费海滩公共停车场 (Paid Beach Lot)",
+        cost: "冬季平价约 $9–$15 / 次 (Flat Rate)",
+        walk: "2–5 min 至滑板公园、木栈道与 Venice Canals 步行桥",
+        hours: "通常开放至日落/10:00 PM（切勿天黑后长时间留车在偏僻街角）",
+        advance: "无需提前预订",
+        diff: "Moderate",
+        tip: "优先停官方海滩大停车场（2100 Ocean Front Walk），车内切勿外露任何行李箱或背包！逛完 4:15 PM 左右日落前离开最佳。",
+        parkMap: "https://www.google.com/maps/search/?api=1&query=2100+Ocean+Front+Walk+Venice+CA+parking"
+      },
+      reservation: {
+        required: "No",
+        recommended: "No",
+        ticket: "No",
+        timed: "No",
+        deadline: "无",
+        price: "免费 · 停车 $9–$15",
+        url: "https://www.visitveniceca.com/",
+        status: "户外公共海滩与运河 12/25 全天开放"
+      },
+      notes: [
+        "精华路线：先看标志性的 Venice Skatepark 滑板表演 & Muscle Beach，再往内陆步行 10 分钟逛安静浪漫的 Venice Canals（威尼斯运河圣诞桥灯很有氛围）。",
+        "建议下午 4:30 PM 前结束海边行程，天黑后木栈道较杂乱，正好驱车东行去 Koreatown 吃热腾腾的烤肉！"
+      ]
+    });
+  }
+
+  if (state.toggles.koreatown) {
+    day3Stops.push({
+      id: "d3-ktown",
+      time: "17:30–19:30",
+      title: t("Koreatown 圣诞大餐：Park's BBQ (米其林推荐韩式烤肉)", "Koreatown Christmas Dinner: Park's BBQ"),
+      area: "955 S Vermont Ave G, Koreatown, LA",
+      duration: "2 hrs",
+      driveFromPrev: t("从西区沿 I-10 E 返回中城：~12–14 mi · 22–35 min", "From Westside via I-10 E: ~12–14 mi · 22–35 min"),
+      estCost: t("晚餐估算 $130–$170 (2人) + Valet $6–$8", "Dinner est. $130–$170 (for 2) + Valet $6–$8"),
+      mapUrl: "https://www.google.com/maps/search/?api=1&query=Parks+BBQ+955+S+Vermont+Ave+Los+Angeles+CA",
+      parking: {
+        avail: "Moderate (K-Town 几乎全为代客泊车)",
+        lot: "Park's BBQ 餐厅专属广场 Valet Parking (955 S Vermont Ave 入口直接开进)",
+        type: "代客泊车 (Valet Parking)",
+        cost: "约 $5–$8 + $2–$5 小费（建议备好现金零钱）",
+        walk: "0 min (门口下车即达)",
+        hours: "餐厅营业时段 (通常 11:00 AM–10:00 PM)",
+        advance: "无需提前订车位",
+        diff: "Moderate",
+        tip: "Koreatown 街边车位极难找且标识复杂，直接开进 Park's BBQ 广场 Valet 最省时省心；提前备 $10 现金小钞。",
+        parkMap: "https://www.google.com/maps/search/?api=1&query=955+S+Vermont+Ave+Los+Angeles+CA+90006"
+      },
+      reservation: {
+        required: "Depends (强烈建议提前订位，圣诞节极火)",
+        recommended: "Yes (必订！)",
+        ticket: "No",
+        timed: "Reservation slot",
+        deadline: "提前 1–2 周通过 Minitable 或致电 (213) 380-1717",
+        price: "~$130–$170 / 2人 (USDA Prime / Ggot Sal 估算)",
+        url: "https://parksbbq.com/",
+        status: "往年圣诞节 (12/25) 营业 (11am–9pm) · 需确认 2026 实时时段"
+      },
+      notes: [
+        "LA 韩式烤肉标杆（米其林指南推荐），往年圣诞节照常营业，是 12/25 当晚最稳妥且极具仪式感的圣诞大餐！",
+        "备选 KBBQ：Soowon Galbi (856 S Vermont Ave, 电话订位、排队更短) 或 Hae Jang Chon (3821 W 6th St, 吃到饱烤肉)。",
+        `餐后返回 ${stay.shortName}：${formatDrive(stay, "ktown")}（选 Little Tokyo 仅 12–18 分钟回住处！）。`
+      ]
+    });
+  }
+
+  const day3 = {
+    day: 3,
+    date: "Fri, Dec 25 (Christmas Day)",
+    titleZh: "Day 3 · 圣诞节：西海岸漫步 (Santa Monica / Sawtelle / Venice) + Koreatown 烤肉",
+    titleEn: "Day 3 · Christmas Day: Westside Coast + Sawtelle + Koreatown KBBQ",
+    tagZh: "西海岸环线 · 注意圣诞节营业核实",
+    tagEn: "Westside Loop · Verify Dec 25 Hours",
+    weatherZh: "62–70°F / 海风偏凉 · 建议叠穿",
+    weatherEn: "62–70°F / Coastal breeze · Dress in layers",
+    routeMapUrl: `https://www.google.com/maps/dir/${encodeURIComponent(stay.enArea + ", CA")}/Santa+Monica+Pier,+CA/2057+Sawtelle+Blvd,+Los+Angeles,+CA/Venice+Beach,+CA/955+S+Vermont+Ave,+Los+Angeles,+CA`,
+    stops: day3Stops
+  };
+
+  // DAY 4: UNIVERSAL OR ALTERNATIVE RELAXED LA DAY
+  const day4 = state.toggles.universal
+    ? {
+        day: 4,
+        date: "Sat, Dec 26 (Peak Holiday Saturday)",
+        titleZh: "Day 4 · Universal Studios Hollywood 好莱坞环球影城（含 Grinchmas 圣诞季）",
+        titleEn: "Day 4 · Universal Studios Hollywood (Grinchmas & Holiday Magic)",
+        tagZh: "全天主题公园 · 可一键切换轻松替代日",
+        tagEn: "Full-Day Theme Park · Toggleable",
+        weatherZh: "63–72°F · 全天户外步行，舒适运动鞋",
+        weatherEn: "63–72°F · Full outdoor walking day",
+        routeMapUrl: `https://www.google.com/maps/dir/${encodeURIComponent(stay.enArea + ", CA")}/Universal+Studios+Hollywood,+CA`,
+        stops: [
+          {
+            id: "d4-ush-park",
+            time: "08:00–18:00",
+            title: t("Universal Studios Hollywood（含 Grinchmas™ & 哈利波特圣诞灯光）", "Universal Studios Hollywood (Grinchmas™ & Holiday Magic)"),
+            area: "100 Universal City Plaza, Universal City",
+            duration: "8–9 hrs",
+            driveFromPrev: `${t("从", "From")} ${stay.shortName}: ${formatDrive(stay, "universal")}${holidayAdd}`,
+            estCost: t(
+              `门票约 $${state.costs.universalTicketPerPerson}/人 × 2${state.toggles.expressPass ? ` + Express $${state.costs.universalExpressPerPerson}×2` : ""} + 停车 $${state.costs.universalParking}`,
+              `Tickets ~$${state.costs.universalTicketPerPerson}/pp × 2${state.toggles.expressPass ? ` + Express $${state.costs.universalExpressPerPerson}×2` : ""} + $${state.costs.universalParking} parking`
+            ),
+            mapUrl: "https://www.google.com/maps/search/?api=1&query=Universal+Studios+Hollywood+CA",
+            parking: {
+              avail: "High (多座超大型立体停车楼，但 12/26 周六 9:00 AM 后入场车道会排队)",
+              lot: "Universal Studios General Parking (Jurassic / Curious George / Frankenstein Garage)",
+              type: "官方立体停车楼 (Paid Theme Park Garage)",
+              cost: "已核实 2026 官方价：5 PM 前 General $40（Preferred $60 起、Front Gate $70 起）；5 PM 后 $10",
+              walk: "5–10 min 经 CityWalk 步行至大门口安检",
+              hours: "早于开园 1–1.5 小时开放至 CityWalk 打烊",
+              advance: "可在官网提前购票绑定或现场刷卡缴费；务必拍下停车楼名称+楼层照片！",
+              diff: "Moderate",
+              tip: "12/26 为全年客流最爆的假日周六！强烈建议 8:00–8:15 AM 抵达停车场，抢在 9:00 AM 开园前通过安检。",
+              parkMap: "https://www.google.com/maps/search/?api=1&query=Universal+Studios+Hollywood+General+Parking"
+            },
+            reservation: {
+              required: "Yes (提前在线购指定日期票，12/26 假日周六可能售罄)",
+              recommended: "Yes (预算允许强烈建议考虑 Universal Express 或 Early Access)",
+              ticket: "Yes (日票约 $145–$169/人；Express 另加约 $150–$200/人)",
+              timed: "按日期票入场（若购 Nintendo Early Access 可提前 1 小时入园）",
+              deadline: "提前 1–2 周在官网锁定 12/26 日期",
+              price: "已核实停车 $40 · 门票估算 $155/人（浮动定价）",
+              url: "https://store.universalstudioshollywood.com/",
+              status: "Holidays & Grinchmas 已确认运营至 Jan 3, 2027 · 需在线查 12/26 实时票价"
+            },
+            notes: [
+              "🎄 2026 圣诞季福利：Grinchmas™、霍格沃茨城堡冬季魔幻灯光投影秀 (The Magic of Christmas at Hogwarts Castle) 均包含在普通门票内（运营期 Nov 21, 2026 – Jan 3, 2027）。",
+              "🔥 12/26 避堵动线：一入园立刻乘扶梯下到 Lower Lot 刷【超级任天堂世界 SUPER NINTENDO WORLD (Mario Kart)】→【木乃伊/变形金刚/侏罗纪】，中午再回 Upper Lot 坐【Studio Tour 影城之旅】与【哈利波特禁忌之旅】。",
+              "提前下载 Universal Studios Hollywood 官方 App 查看实时排队时间、餐厅手机点单及演出时间表。"
+            ]
+          },
+          {
+            id: "d4-citywalk",
+            time: "18:00–19:30",
+            title: t("Universal CityWalk 晚餐 & 避开散场车流返程", "Universal CityWalk Dinner & Easy Exit"),
+            area: "Universal CityWalk Hollywood",
+            duration: "1.5 hrs",
+            driveFromPrev: t("园区大门口步行 2 分钟直达", "2 min walk outside park gate"),
+            estCost: t("晚餐约 $55–$80 (停车已含在全天停车费内)", "Dinner ~$55–$80 (same parking ticket)"),
+            mapUrl: "https://www.google.com/maps/search/?api=1&query=Universal+CityWalk+Hollywood+CA",
+            parking: {
+              avail: "Same Garage (无需移车)",
+              lot: "沿用白天 Universal Studios 停车楼",
+              type: "已含在当日 $40 General Parking 内",
+              cost: "$0 额外费用",
+              walk: "2–6 min",
+              hours: "CityWalk 周六通常开放至 10:00 PM",
+              advance: "无",
+              diff: "Easy",
+              tip: "在 CityWalk 悠闲吃顿晚饭（如 Toothsome Chocolate Emporium / Vivo Italian / Antojitos），刚好错开闭园瞬间停车楼出场拥堵！",
+              parkMap: "https://www.google.com/maps/search/?api=1&query=Universal+CityWalk+Hollywood+CA"
+            },
+            reservation: {
+              required: "No",
+              recommended: "热门正餐 (Toothsome) 可提前预约",
+              ticket: "No",
+              timed: "No",
+              deadline: "提前 3–5 天（可选）",
+              price: "~$55–$80 / 2人",
+              url: "https://www.universalstudioshollywood.com/web/en/us/calendar-and-hours",
+              status: "12/26 正常营业"
+            },
+            notes: [
+              "吃完晚饭直接开车回住处休息，提前整理行李为次日 Day 5 上午 8:30 退房北上 Santa Barbara 做准备！"
+            ]
+          }
+        ]
+      }
+    : {
+        day: 4,
+        date: "Sat, Dec 26 (Relaxed LA Alternative)",
+        titleZh: "Day 4 (松弛替代方案) · 盖蒂中心艺术建筑 + The Grove 圣诞树 + 格里菲斯天文台夜景",
+        titleEn: "Day 4 (Relaxed Alternative) · Getty Center + The Grove Holiday + Griffith Observatory",
+        tagZh: "已关闭环球影城 · 省 ~$350+ 且更松弛",
+        tagEn: "Universal OFF · Saves ~$350+ & Relaxed Pace",
+        weatherZh: "63–72°F · 山顶风大需防风外套",
+        weatherEn: "63–72°F · Breezy on hilltops",
+        routeMapUrl: `https://www.google.com/maps/dir/${encodeURIComponent(stay.enArea + ", CA")}/The+Getty,+Los+Angeles,+CA/The+Grove,+Los+Angeles,+CA/Griffith+Observatory,+Los+Angeles,+CA`,
+        stops: [
+          {
+            id: "d4-getty",
+            time: "10:30–14:00",
+            title: t("The Getty Center 盖蒂中心（免费艺术馆 + 山顶花园）", "The Getty Center (Free Art, Gardens & City Views)"),
+            area: "1200 Getty Center Dr, Brentwood, LA",
+            duration: "3.5 hrs",
+            driveFromPrev: `${t("从", "From")} ${stay.shortName}: ${formatDrive(stay, "getty")}${holidayAdd}`,
+            estCost: t("门票 $0 (免费需预约) · 停车 $25", "Admission $0 (reservation req.) · Parking $25"),
+            mapUrl: "https://www.google.com/maps/search/?api=1&query=The+Getty+Center+1200+Getty+Center+Dr+Los+Angeles+CA",
+            parking: {
+              avail: "High (巨型地下停车楼 + 免费电动缆车上山)",
+              lot: "Getty Center Main Underground Parking Structure",
+              type: "官方地下车库 (Paid Museum Garage)",
+              cost: "已核实 2026 费率：$25/车（3 PM 后 $15；周六 6 PM 后免费！）",
+              walk: "停车后乘免费 Tram 缆车 5 分钟直达山顶博物馆",
+              hours: "周六开放 10:00 AM–9:00 PM（周一闭馆）",
+              advance: "必须提前在官网预约免费入场时段（含停车入场资格）",
+              diff: "Easy",
+              tip: "12/26 为周六延长开放至 9:00 PM，预约 10:30 AM 时段光线通透，可看梵高《鸢尾花》与中央花园。",
+              parkMap: "https://www.google.com/maps/search/?api=1&query=1200+Getty+Center+Dr+Los+Angeles+CA"
+            },
+            reservation: {
+              required: "Yes (必须提前在线预约免费定时门票)",
+              recommended: "Yes",
+              ticket: "Yes ($0 Free Timed Ticket)",
+              timed: "Yes",
+              deadline: "提前 1–2 周官网预约 12/26 时段",
+              price: "门票 $0 · 停车 $25（已核实 2026）",
+              url: "https://www.getty.edu/visit/center/",
+              status: "Not Checked — 需官网预约 12/26 免费入场票"
+            },
+            notes: [
+              "下雨天极佳的室内+建筑观景替代方案！周六开放至晚 9 点，餐厅/咖啡厅视野绝佳。"
+            ]
+          },
+          {
+            id: "d4-grove",
+            time: "14:30–16:45",
+            title: t("The Grove 圣诞集市 & Original Farmers Market 美食午餐", "The Grove Holiday Tree & Original Farmers Market"),
+            area: "189 The Grove Dr, Mid-City LA",
+            duration: "2–2.25 hrs",
+            driveFromPrev: t("从 Getty Center 出发：~9 mi · 20–30 min", "From Getty Center: ~9 mi · 20–30 min"),
+            estCost: t("午餐/甜点约 $50 · 停车 $5–$12", "Lunch/coffee ~$50 · Parking $5–$12"),
+            mapUrl: "https://www.google.com/maps/search/?api=1&query=The+Grove+189+The+Grove+Dr+Los+Angeles+CA",
+            parking: {
+              avail: "Moderate (12/26 Boxing Day 购物人流大)",
+              lot: "The Grove Parking Structure 或 Farmers Market 地面/立体停车场",
+              type: "付费商业停车楼（消费可减免）",
+              cost: "Farmers Market 商户盖章通常享前 90 分钟免费，之后约 $5–$12",
+              walk: "2–3 min",
+              hours: "10:00 AM–9:00 PM",
+              advance: "无需提前预订",
+              diff: "Moderate",
+              tip: "12/26 退换货购物高峰，建议优先进 Farmers Market 侧入口拿商户 validation 更划算。",
+              parkMap: "https://www.google.com/maps/search/?api=1&query=Original+Farmers+Market+6333+W+3rd+St+Los+Angeles+CA"
+            },
+            reservation: {
+              required: "No",
+              recommended: "No",
+              ticket: "No",
+              timed: "No",
+              deadline: "无",
+              price: "免费逛街 · 餐费约 $50",
+              url: "https://thegrovela.com/",
+              status: "12/26 正常营业"
+            },
+            notes: [
+              "LA 圣诞氛围最浓的露天街区：100 英尺巨型圣诞树、复古电车、喷泉音乐与节日布景，旁边就是百年农夫市场解决午茶。"
+            ]
+          },
+          {
+            id: "d4-griffith",
+            time: "17:15–19:30",
+            title: t("Griffith Observatory 格里菲斯天文台日落与 LA 夜景", "Griffith Observatory Sunset & LA Skyline"),
+            area: "2800 E Observatory Rd, Griffith Park",
+            duration: "2 hrs",
+            driveFromPrev: t("从 The Grove 出发：~7 mi · 20–30 min", "From The Grove: ~7 mi · 20–30 min"),
+            estCost: t("门票 $0 · 停车 $10–$20（或免费停山下乘 $0.50 接驳车）", "Entry $0 · Parking $10–$20 (or free Greek Theatre + $0.50 DASH)"),
+            mapUrl: "https://www.google.com/maps/search/?api=1&query=Griffith+Observatory+Los+Angeles+CA",
+            parking: {
+              avail: "Tight (日落时段周六极满)",
+              lot: "Observatory Main Lot & West Observatory Rd（或山下 Greek Theatre 免费车场 + DASH 接驳车）",
+              type: "付费咪表机 (刷卡无现金) / 山下免费 + $0.50 公交",
+              cost: "已核实 2026：山顶约 $10/小时（仅限信用卡，无退款）；山下 Greek Theatre 免费",
+              walk: "山顶 1–5 min；山下乘 DASH 接驳车 8 min 直达正门",
+              hours: "周六 10:00 AM–10:00 PM（付费时段 10am–10pm）",
+              advance: "无需提前预订",
+              diff: "Difficult",
+              tip: "省心秘籍：沿 West Observatory Rd 上山若想进主车场请走左侧车道；若日落排队太长，直接停山下 Greek Theatre 换乘 $0.50 DASH Observatory 巴士最丝滑！",
+              parkMap: "https://www.google.com/maps/search/?api=1&query=Greek+Theatre+Parking+Lot+Los+Angeles+CA"
+            },
+            reservation: {
+              required: "No",
+              recommended: "No (天文馆球幕电影 $12/人，仅当日现场购票)",
+              ticket: "No (主楼、露台、免费望远镜均免费)",
+              timed: "No",
+              deadline: "无",
+              price: "免费入场 · 停车约 $10–$20",
+              url: "https://griffithobservatory.org/",
+              status: "周六 10:00 AM–10:00 PM 开放（周一闭馆）"
+            },
+            notes: [
+              "《爱乐之城》取景地，近距离看 Hollywood Sign 与整个洛杉矶盆地万家灯火。",
+              "山顶夜晚风大温差显著（45–50°F），务必穿防风保暖外套。"
+            ]
+          }
+        ]
+      };
+
+  const day5 = {
+    day: 5,
+    date: "Sun, Dec 27",
+    titleZh: "Day 5 · 返程沿海精华：退房 → US-101 N → Santa Barbara 深度游 + 海港海鲜午餐 → 湾区",
+    titleEn: "Day 5 · Scenic Return: Check-Out → US-101 N → Santa Barbara + Brophy Bros. → Bay Area",
+    tagZh: "返程专玩 Santa Barbara · 约 420 mi",
+    tagEn: "Return-Only Santa Barbara · ~420 mi total",
+    weatherZh: "SB 60–68°F · 海港微风阳光",
+    weatherEn: "SB 60–68°F · Coastal breeze & sun",
+    routeMapUrl: `https://www.google.com/maps/dir/${encodeURIComponent(stay.enArea + ", CA")}/Santa+Barbara+County+Courthouse,+CA/Stearns+Wharf,+Santa+Barbara,+CA/Brophy+Bros,+119+Harbor+Way,+Santa+Barbara,+CA/San+Jose,+CA`,
+    stops: [
+      {
+        id: "d5-courthouse",
+        time: "10:15–11:10",
+        title: t("Santa Barbara County Courthouse 西班牙风情法院 & 钟楼 360° 全景", "Santa Barbara County Courthouse & El Mirador Clock Tower"),
+        area: "1100 Anacapa St, Downtown Santa Barbara",
+        duration: "50 min",
+        driveFromPrev: `${t("08:30 退房从", "08:30 Check-out from")} ${stay.shortName}: ${formatDrive(stay, "sb")} (${t(stay.drives.sb.noteZh, stay.drives.sb.noteEn)})`,
+        estCost: t("免费入场 · 停车 $0 (前 75 分钟免费)", "Free admission · $0 parking (first 75 min free)"),
+        mapUrl: "https://www.google.com/maps/search/?api=1&query=Santa+Barbara+County+Courthouse+1100+Anacapa+St",
+        parking: {
+          avail: "High (周日上午市中心公共停车楼非常充裕)",
+          lot: "Downtown Public Lot 7 (Library Plaza / Anacapa & Anapamu St) 或 Granada Garage",
+          type: "市政公共停车场/车库 (First 75 min FREE!)",
+          cost: "前 75 分钟免费，之后约 $2–$3/hr（游览 50 分钟直接 $0！）",
+          walk: "2–3 min 直达法院下沉花园 (Sunken Gardens)",
+          hours: "24 Hours",
+          advance: "无需预订",
+          diff: "Easy",
+          tip: "周日早上 10:15 抵达正好完美利用前 75 分钟免费停车！直接坐电梯或走楼梯上 El Mirador 钟楼拍全城红瓦白墙与太平洋全景。",
+          parkMap: "https://www.google.com/maps/search/?api=1&query=Public+Parking+Lot+7+Santa+Barbara+CA"
+        },
+        reservation: {
+          required: "No",
+          recommended: "No",
+          ticket: "No (完全免费)",
+          timed: "No",
+          deadline: "无",
+          price: "$0 Free",
+          url: "https://www.countyofsb.org/1064/Courthouse",
+          status: "周日开放（钟楼/壁画厅通常 10:00 AM–4:30 PM，遇雨或假日可能微调）"
+        },
+        notes: [
+          "被誉为全美最美法院：必看二楼壁画厅 (Mural Room) 与免费登顶钟楼 360° 俯瞰圣巴巴拉红屋顶、圣伊内斯山脉与大海。",
+          "周日上午 8:30 从 LA 出发通常 101 沿海路段极顺畅，Ventura 到 Carpinteria 一线海景超美！"
+        ]
+      },
+      {
+        id: "d5-wharf",
+        time: "11:15–11:55",
+        title: t("Stearns Wharf 百年木栈桥观海 & 拍照", "Stearns Wharf Waterfront Stroll"),
+        area: "217 Stearns Wharf, Santa Barbara",
+        duration: "40 min",
+        driveFromPrev: t("从 Courthouse 沿 State St 南下：~1.2 mi · 5 min", "From Courthouse down State St: ~1.2 mi · 5 min"),
+        estCost: t("免费散步 · 停车 $0 (前 90 分钟免费)", "Free · $0 parking (first 90 min free)"),
+        mapUrl: "https://www.google.com/maps/search/?api=1&query=Stearns+Wharf+Santa+Barbara+CA",
+        parking: {
+          avail: "Moderate (木栈桥上共 141 个车位，中午前较易找到)",
+          lot: "Stearns Wharf Pier Parking (直接开上木栈桥) 或 Chase Palm Park Lot",
+          type: "栈桥海面付费车位（前 90 分钟免费！）",
+          cost: "已核实 2026 官方费率：前 90 分钟免费，之后 $4/hr（日封顶 $40；丢票罚 $60！）",
+          walk: "0 min (车停海面木桥上)",
+          hours: "栈桥 24h 开放；商店冬季约 10:00 AM–6:00 PM",
+          advance: "无需预订",
+          diff: "Moderate",
+          tip: "⚠️ 仅限车长 20 英尺以下车辆上桥，务必保管好进场停车票（丢票罚款 $60）！控制 90 分钟内离场即可完全免费。",
+          parkMap: "https://www.google.com/maps/search/?api=1&query=Stearns+Wharf+Parking+Santa+Barbara+CA"
+        },
+        reservation: {
+          required: "No",
+          recommended: "No",
+          ticket: "No",
+          timed: "No",
+          deadline: "无",
+          price: "$0 (90分钟内免费停车)",
+          url: "https://stearnswharf.org/",
+          status: "全年开放"
+        },
+        notes: [
+          "站在木栈桥尽头回望 Santa Barbara 整座城市与山脉，是明信片级机位；冬季海风清凉注意防风。"
+        ]
+      },
+      {
+        id: "d5-brophy",
+        time: "12:00–13:30",
+        title: t("Santa Barbara Harbor & Brophy Bros. 海港海鲜午餐", "Santa Barbara Harbor & Brophy Bros. Seafood Lunch"),
+        area: "119 Harbor Way, Santa Barbara Harbor",
+        duration: "1.5 hrs",
+        driveFromPrev: t("从 Stearns Wharf 沿 Cabrillo Blvd 西行：~0.9 mi · 4 min", "From Stearns Wharf along Cabrillo Blvd: ~0.9 mi · 4 min"),
+        estCost: t("海鲜午餐约 $75–$100 (2人) + 停车 $7", "Seafood lunch ~$75–$100 (for 2) + ~$7 parking"),
+        mapUrl: "https://www.google.com/maps/search/?api=1&query=Brophy+Bros+119+Harbor+Way+Santa+Barbara+CA",
+        parking: {
+          avail: "Moderate (周日午餐高峰较忙)",
+          lot: "Santa Barbara Harbor Main Parking Lot (132-A Harbor Way，紧邻 Brophy Bros.)",
+          type: "付费海港公共停车场 (Paid Harbor Lot)",
+          cost: "已核实 2026 市政费率：$3.50/hr（日封顶 $20；丢票罚 $60）",
+          walk: "1–3 min 步行上二楼海景餐厅",
+          hours: "全天开放；限车长 22 英尺以下",
+          advance: "无需预订",
+          diff: "Moderate",
+          tip: "⚠️ 重要避坑：海港内有部分【Boat Slip Permittee Only 船主专属车位】，切勿误停，否则极易吃罚单！只停白色普通访客车位。",
+          parkMap: "https://www.google.com/maps/search/?api=1&query=Santa+Barbara+Harbor+Main+Parking+Lot+CA"
+        },
+        reservation: {
+          required: "No (普通散客不接受常规订位，现场先到先得)",
+          recommended: "早到！11:45 AM–12:00 PM 前登记等位最快",
+          ticket: "No",
+          timed: "Walk-in Waitlist",
+          deadline: "12/27 周日 11:00 AM 开门，建议 12 点前报到",
+          price: "~$75–$100 / 2人 (蛤蜊浓汤、炸鱼薯条、生蚝)",
+          url: "https://www.brophybros.com/hours-location",
+          status: "已核实周日正常营业 11:00 AM–10:00 PM（12/25 关闭，12/27 正常开门）"
+        },
+        notes: [
+          "必点招牌：New England Clam Chowder（全加州顶级蛤蜊浓汤）、Fish & Chips、Cioppino 或烤鱼；二楼露天阳台正对游艇码头！",
+          "若排队超 40 分钟赶时间，楼下同门快餐姐妹店 On The Alley (117 Harbor Way) 出品同样超赞且立等可取。"
+        ]
+      },
+      {
+        id: "d5-return",
+        time: "13:30–18:45",
+        title: t("US-101 North 经中央海岸返回 SF 湾区", "Drive US-101 North Back to SF Bay Area"),
+        area: "Santa Barbara → Paso Robles → Gilroy → Bay Area",
+        duration: "5–5.5 hrs (~320 mi)",
+        driveFromPrev: t("从 Santa Barbara Harbor 驶上 US-101 N", "Direct US-101 N from Santa Barbara"),
+        estCost: t("油费约 $75（含在总油费内）", "~$75 fuel (in trip fuel budget)"),
+        mapUrl: "https://www.google.com/maps/dir/Brophy+Bros,+Santa+Barbara,+CA/San+Jose,+CA/",
+        parking: {
+          avail: "High (沿途加油与休息点丰富)",
+          lot: "Paso Robles (约 2h 车程，可加油/星巴克) 或 King City / Gilroy",
+          type: "免费服务区/商业停车",
+          cost: "$0 (Free)",
+          walk: "1 min",
+          hours: "24 Hours",
+          advance: "无",
+          diff: "Easy",
+          tip: "在 Santa Barbara 加满油再北上，中途在 Paso Robles 或 Greenfield 休整 15 分钟，争取下午 6:30–7:00 PM 轻松到家！",
+          parkMap: "https://www.google.com/maps/search/?api=1&query=Paso+Robles+CA+gas+station+US+101"
+        },
+        reservation: {
+          required: "No",
+          recommended: "No",
+          ticket: "No",
+          timed: "No",
+          deadline: "出发前查 US-101 实时路况",
+          price: "油费估算 $75",
+          url: "https://quickmap.dot.ca.gov/",
+          status: "12/27 周日下午返程车流较密，建议 1:30 PM 前启程"
+        },
+        notes: [
+          "12/27 为圣诞长周末最后一个周日，下午 4 点后接近 Gilroy / San Jose 的 US-101 N 路段可能变缓，1:30 PM 左右吃饱离开 SB 是最舒适的时间窗。"
+        ]
+      }
+    ]
+  };
+
+  return [day1, day2, day3, day4, day5];
+}
+
+/* ============================================================================
+ * RENDERING ENGINE
+ * ========================================================================== */
+
+const TABS = [
+  { id: "overview", zh: "总览 & 天气", en: "Overview & Weather" },
+  { id: "itinerary", zh: "每日行程 & 停车", en: "Daily Itinerary" },
+  { id: "map", zh: "交互地图", en: "Interactive Map" },
+  { id: "stays", zh: "住宿对比 (4套实盘)", en: "Stays & Drive Times" },
+  { id: "budget", zh: "费用计算器", en: "Cost Calculator" },
+  { id: "checklist", zh: "预订清单", en: "Booking Checklist" }
+];
+
+function renderChrome() {
+  document.getElementById("app-title").textContent = t(
+    "2026 圣诞节 LA & Santa Barbara 自驾游仪表盘",
+    "2026 Christmas LA & Santa Barbara Road Trip Dashboard"
+  );
+  document.getElementById("app-subtitle").textContent = t(
+    "湾区出发 · 去程 I-5 直达 LA · 返程 US-101 沿海玩 Santa Barbara · 2人 / 5天4晚",
+    "SF Bay Area · Outbound I-5 Direct to LA · Return US-101 Coastal Santa Barbara · 2 Travelers / 5D4N"
+  );
+  document.getElementById("btn-share").textContent = t("复制分享链接", "Copy Share Link");
+  document.getElementById("btn-export").textContent = t("导出离线 HTML", "Export HTML");
+  document.getElementById("btn-reset").textContent = t("重置默认设置", "Reset Defaults");
+  document.getElementById("footer-note").textContent = t(
+    "数据核实基准：2026年12月（标注“估算”项请出行前再核对官网实时价）· 所有更改自动本地保存",
+    "Fact-checked Dec 2026 (planning estimates clearly labeled — verify live holiday hours before departure) · Auto-saved locally"
+  );
+
+  const themeBtn = document.getElementById("btn-theme");
+  if (window.__IS_STANDALONE__) {
+    themeBtn.classList.remove("hidden");
+    const isDark = document.documentElement.classList.contains("dark");
+    themeBtn.textContent = isDark ? t("亮色", "Light") : t("暗色", "Dark");
+  }
+
+  const nav = document.getElementById("main-tabs");
+  nav.innerHTML = TABS.map(tab => `
+    <button
+      type="button"
+      role="tab"
+      aria-selected="${state.activeTab === tab.id ? "true" : "false"}"
+      data-tab="${tab.id}"
+      class="tab-btn whitespace-nowrap text-xs sm:text-sm px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] font-medium cursor-pointer"
+    >${t(tab.zh, tab.en)}</button>
+  `).join("");
+
+  nav.querySelectorAll("button[data-tab]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      state.activeTab = btn.dataset.tab;
+      saveState();
+      renderAll();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+  });
+}
+
+function renderAll() {
+  renderChrome();
+  const container = document.getElementById("tab-content");
+  if (state.activeTab === "overview") container.innerHTML = renderOverviewTab();
+  else if (state.activeTab === "itinerary") container.innerHTML = renderItineraryTab();
+  else if (state.activeTab === "map") container.innerHTML = renderMapTab();
+  else if (state.activeTab === "stays") container.innerHTML = renderStaysTab();
+  else if (state.activeTab === "budget") container.innerHTML = renderBudgetTab();
+  else if (state.activeTab === "checklist") container.innerHTML = renderChecklistTab();
+  bindTabEvents();
+}
+
+/* -------------------- 1. OVERVIEW TAB -------------------- */
+
+function renderOverviewTab() {
+  const stay = getActiveStay();
+  const b = computeBudget();
+  const doneCount = state.checklist.filter(i => i.status === "booked" || i.status === "ticketed").length;
+  const sgv = SGV_RESTAURANTS[state.selectedSgv] || SGV_RESTAURANTS.jirong;
+
+  const toggleItems = [
+    { key: "universal", zh: "Day 4 环球影城 (关闭自动切轻松艺术日)", en: "Day 4 Universal Studios (OFF = Relaxed Art Day)", delta: `~$${state.costs.universalTicketPerPerson*2 + state.costs.universalParking}` },
+    { key: "enchant", zh: "Day 2 Enchant Christmas 灯光迷宫", en: "Day 2 Enchant Christmas Light Maze", delta: `~$${state.costs.enchantTicketPerPerson*2 + state.costs.enchantParking}` },
+    { key: "expressPass", zh: "环球影城 Express Pass (免排队)", en: "Universal Express Pass Add-on", delta: `+$${state.costs.universalExpressPerPerson*2}`, disabled: !state.toggles.universal },
+    { key: "sawtelle", zh: "Day 3 Sawtelle 日式拉面街", en: "Day 3 Sawtelle Japantown Lunch", delta: t("弹性", "Optional") },
+    { key: "venice", zh: "Day 3 Venice Beach & 运河", en: "Day 3 Venice Beach & Canals", delta: t("弹性", "Optional") },
+    { key: "koreatown", zh: "Day 3 Koreatown 烤肉 (Park's BBQ)", en: "Day 3 Koreatown KBBQ (Park's BBQ)", delta: t("弹性", "Optional") }
+  ];
+
+  return `
+    <!-- TOP KPI SUMMARY -->
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+      <div class="p-4 rounded-xl bg-[var(--card)] border border-[var(--border)]">
+        <div class="text-xs text-[var(--muted-foreground)]">${t("行程与路线策略", "Route Strategy")}</div>
+        <div class="text-base sm:text-lg font-bold mt-1">5D4N · I-5 → 101</div>
+        <div class="text-xs text-[var(--success)] mt-1 font-medium">${t("去程直达 LA · 返程玩 SB", "Direct Down · SB on Return")}</div>
+      </div>
+
+      <div class="p-4 rounded-xl bg-[var(--card)] border border-[var(--border)]">
+        <div class="text-xs text-[var(--muted-foreground)]">${t("当前选定住宿基地", "Active Home Base")}</div>
+        <div class="text-base sm:text-lg font-bold mt-1 truncate">${stay.shortName}</div>
+        <div class="text-xs text-[var(--muted-foreground)] mt-1 tabular-nums">$${stay.price4Nights} / 4N · ${stay.rating}★ (${stay.reviews})</div>
+      </div>
+
+      <div class="p-4 rounded-xl bg-[var(--card)] border border-[var(--border)]">
+        <div class="text-xs text-[var(--muted-foreground)]">${t("当前总预算 (2人)", "Est. Total (2 People)")}</div>
+        <div class="text-xl sm:text-2xl font-bold mt-0.5 tabular-nums text-[var(--primary)]">$${b.total.toLocaleString()}</div>
+        <div class="text-xs text-[var(--muted-foreground)] mt-0.5 tabular-nums">${t("人均", "Per person")}: $${b.perPerson.toLocaleString()}</div>
+      </div>
+
+      <div class="p-4 rounded-xl bg-[var(--card)] border border-[var(--border)]">
+        <div class="text-xs text-[var(--muted-foreground)]">${t("预订与准备进度", "Booking Readiness")}</div>
+        <div class="text-base sm:text-lg font-bold mt-1 tabular-nums">${doneCount} / ${state.checklist.length} ${t("已完成", "Done")}</div>
+        <div class="w-full h-1.5 rounded-full bg-[var(--secondary)] mt-2 overflow-hidden">
+          <div class="h-full bg-[var(--primary)]" style="width:${Math.round((doneCount / Math.max(1, state.checklist.length)) * 100)}%"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ROUTE FLOW + ACTIVE BASE QUICK SWITCH -->
+    <section class="p-4 sm:p-5 rounded-xl bg-[var(--card)] border border-[var(--border)] space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="text-base font-bold">${t("5天路线全景（已锁定：返程玩 Santa Barbara）", "5-Day Route Overview (Return-Only Santa Barbara)")}</h2>
+          <p class="text-xs text-[var(--muted-foreground)] mt-0.5">${t("点击下方任意一天直接跳转详细行程与停车指南", "Click any day to jump directly to stop-by-stop parking & booking details")}</p>
+        </div>
+        <div class="flex items-center gap-2 text-xs">
+          <span class="text-[var(--muted-foreground)]">${t("快速切换基地：", "Quick Base Switch:")}</span>
+          <select id="overview-stay-select" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] text-xs font-medium cursor-pointer">
+            ${STAYS.map(s => `<option value="${s.id}" ${s.id === stay.id ? "selected" : ""}>${s.shortName} ($${s.price4Nights}) ${s.recommended ? "★" : ""}</option>`).join("")}
+          </select>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
+        ${[
+          { day: 1, date: "12/23 Wed", zh: "湾区 → I-5 直达 LA", en: "Bay Area → I-5 → LA", sub: t(`入住 ${stay.shortName}`, `Check-in ${stay.shortName}`), badge: t("去程不停 SB", "No SB Outbound") },
+          { day: 2, date: "12/24 Thu", zh: "SGV + Pasadena + Enchant", en: "SGV + Pasadena + Enchant", sub: `${sgv.area} → ${state.toggles.enchant ? "Enchant Lights" : t("Old Pasadena 悠闲夜", "Old Pasadena Eve")}`, badge: t("平安夜", "Xmas Eve") },
+          { day: 3, date: "12/25 Fri", zh: "西海岸 + K-Town 烤肉", en: "Westside + K-Town BBQ", sub: `SM Pier${state.toggles.sawtelle ? " · Sawtelle" : ""}${state.toggles.venice ? " · Venice" : ""}${state.toggles.koreatown ? " · Park's" : ""}`, badge: t("圣诞节", "Xmas Day") },
+          { day: 4, date: "12/26 Sat", zh: state.toggles.universal ? "环球影城全天" : "盖蒂 + Grove + 天文台", en: state.toggles.universal ? "Universal Studios" : "Getty + Grove + Griffith", sub: state.toggles.universal ? "Grinchmas · Nintendo" : t("省 ~$350 松弛替代日", "Relaxed Alt Day"), badge: state.toggles.universal ? "Theme Park" : t("替代方案", "Alt Plan") },
+          { day: 5, date: "12/27 Sun", zh: "US-101 N → Santa Barbara", en: "US-101 N → Santa Barbara", sub: t("法院钟楼 · 栈桥 · Brophy Bros.", "Courthouse · Wharf · Brophy Bros."), badge: t("返程海岸线", "Return Coast") }
+        ].map(card => `
+          <button type="button" data-jump-day="${card.day}" class="text-left p-3 rounded-xl border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] transition cursor-pointer flex flex-col justify-between gap-2">
+            <div>
+              <div class="flex items-center justify-between gap-1">
+                <span class="text-xs font-semibold text-[var(--primary)]">${card.date}</span>
+                <span class="text-xs px-1.5 py-0.5 rounded bg-[var(--secondary)] text-[var(--muted-foreground)]">${card.badge}</span>
+              </div>
+              <div class="font-bold text-sm mt-1.5">${t(card.zh, card.en)}</div>
+              <div class="text-xs text-[var(--muted-foreground)] mt-1">${card.sub}</div>
+            </div>
+            <div class="text-xs text-[var(--link)] font-medium">${t("查看停车 & 详情 →", "Parking & Details →")}</div>
+          </button>
+        `).join("")}
+      </div>
+    </section>
+
+    <!-- TRIP TOGGLES + WEATHER & CRITICAL HOLIDAY ALERTS -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+      <!-- LEFT: INTERACTIVE TRIP OPTIONS -->
+      <div class="lg:col-span-6 p-4 sm:p-5 rounded-xl bg-[var(--card)] border border-[var(--border)] space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-base font-bold">${t("行程弹性开关（联动行程表与预算）", "Trip Options (Live-Linked to Itinerary & Budget)")}</h2>
+          <span class="text-xs text-[var(--muted-foreground)]">${t("实时重算", "Live sync")}</span>
+        </div>
+        <div class="space-y-2">
+          ${toggleItems.map(item => `
+            <label class="flex items-center justify-between gap-3 p-2.5 rounded-lg border border-[var(--card-border)] bg-[var(--background)] ${item.disabled ? "opacity-50" : "cursor-pointer"}">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <input type="checkbox" data-toggle="${item.key}" ${state.toggles[item.key] ? "checked" : ""} ${item.disabled ? "disabled" : ""} class="w-4 h-4 accent-[var(--primary)] cursor-pointer shrink-0" />
+                <span class="text-xs sm:text-sm font-medium truncate">${t(item.zh, item.en)}</span>
+              </div>
+              <span class="text-xs font-mono tabular-nums text-[var(--muted-foreground)] shrink-0">${item.delta}</span>
+            </label>
+          `).join("")}
+        </div>
+      </div>
+
+      <!-- RIGHT: WEATHER & HOLIDAY READINESS -->
+      <div class="lg:col-span-6 p-4 sm:p-5 rounded-xl bg-[var(--card)] border border-[var(--border)] space-y-3">
+        <h2 class="text-base font-bold">${t("12月下旬天气因素 & 圣诞假期关键提示", "Late-Dec Weather & Critical Holiday Advisories")}</h2>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--card-border)]">
+            <div class="text-xs font-semibold text-[var(--primary)]">Los Angeles (Dec 23–26)</div>
+            <div class="text-base font-bold mt-0.5 tabular-nums">61–74°F <span class="text-xs font-normal text-[var(--muted-foreground)]">/ 晚 45–54°F</span></div>
+            <p class="text-xs text-[var(--muted-foreground)] mt-1">${t("白天温和阳光，但 4:48 PM 早日落！夜间 Enchant 户外与海风偏冷，务必叠穿保暖外套。", "Mild sunny days, early 4:48 PM sunset. Crisp nights at Enchant & beach — bring warm jackets.")}</p>
+          </div>
+          <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--card-border)]">
+            <div class="text-xs font-semibold text-[var(--link)]">Santa Barbara (Dec 27)</div>
+            <div class="text-base font-bold mt-0.5 tabular-nums">60–70°F <span class="text-xs font-normal text-[var(--muted-foreground)]">/ 晚 43–52°F</span></div>
+            <p class="text-xs text-[var(--muted-foreground)] mt-1">${t("12月均雨量约 2.8 英寸（约 20% 概率遇雨），海港风大，随车备折叠伞与防风外套。", "~2.8 in Dec avg rain (~20% rain-day chance), breezy harbor. Pack compact umbrella & windbreaker.")}</p>
+          </div>
+        </div>
+
+        <div class="p-3 rounded-lg border border-[var(--card-border)] bg-[var(--background)] space-y-1.5 text-xs">
+          <div class="font-bold text-[var(--warning)]">${t("三大必须提前核实事项（高优先级）", "Top 3 Must-Verify Holiday Items")}</div>
+          <ul class="list-disc pl-4 space-y-1 text-[var(--muted-foreground)]">
+            <li><strong class="text-[var(--foreground)]">${t("12/25 圣诞节营业：", "Dec 25 Closures:")}</strong> ${t("Park's BBQ 往年圣诞节营业但须订位；Sawtelle 日料店（Tsujita）需提前电话核实，若关门直接切换 Little Tokyo / SGV 中餐。", "Park's BBQ is historically open (book ahead); call Tsujita Sawtelle to verify Dec 25 hours, with Little Tokyo / SGV as guaranteed backup.")}</li>
+            <li><strong class="text-[var(--foreground)]">${t("I-5 Grapevine 雨雪检查：", "I-5 Grapevine Weather:")}</strong> ${t("若 12/23 遇冷锋降雪致 I-5 封路，果断改走 US-101 South（虽然多 1 小时但低海拔安全）。", "If a Dec 23 winter storm closes I-5 Tejon Pass, pivot early to US-101 South.")}</li>
+            <li><strong class="text-[var(--foreground)]">${t("雨天无缝切换方案：", "Rainy-Day Backup:")}</strong> ${t("若遇大雨，将户外行程平滑替换为 The Broad / 盖蒂中心室内馆 / Academy Museum / The Americana 商场。", "Swap heavy rain hours to The Broad, Getty Center galleries, Academy Museum, or indoor dining.")}</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  `;
+}
+
+/* -------------------- 2. DAILY ITINERARY TAB -------------------- */
+
+function renderItineraryTab() {
+  const days = buildDaysData();
+  const stay = getActiveStay();
+  const visibleDays = state.activeDay === "all" ? days : days.filter(d => String(d.day) === String(state.activeDay));
+
+  return `
+    <!-- CONTROLS BAR -->
+    <section class="p-3 sm:p-4 rounded-xl bg-[var(--card)] border border-[var(--border)] flex flex-wrap items-center justify-between gap-2.5">
+      <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+        <button type="button" data-day-filter="all" class="text-xs px-3 py-1.5 rounded-lg border font-medium cursor-pointer ${state.activeDay === "all" ? "bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]" : "bg-[var(--background)] border-[var(--border)]"}">${t("全部 5 天", "All 5 Days")}</button>
+        ${days.map(d => `
+          <button type="button" data-day-filter="${d.day}" class="whitespace-nowrap text-xs px-3 py-1.5 rounded-lg border font-medium cursor-pointer ${String(state.activeDay) === String(d.day) ? "bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]" : "bg-[var(--background)] border-[var(--border)]"}">Day ${d.day} (${d.date.split(", ")[1].split(" ")[1]})</button>
+        `).join("")}
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2 text-xs">
+        <span class="px-2.5 py-1 rounded-lg bg-[var(--secondary)] font-medium">${t("基地：", "Base:")} ${stay.shortName}</span>
+        <label class="flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--background)] cursor-pointer">
+          <input type="checkbox" id="itin-traffic-toggle" ${state.holidayTraffic ? "checked" : ""} class="accent-[var(--primary)]" />
+          <span>${t("+20m 假日堵车模式", "+20m Holiday Traffic")}</span>
+        </label>
+        <button type="button" id="btn-expand-all" class="px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] cursor-pointer font-medium">${t("展开/收起全部详情", "Expand / Collapse All")}</button>
+      </div>
+    </section>
+
+    <!-- DAY CARDS -->
+    <div class="space-y-5">
+      ${visibleDays.map(day => `
+        <section class="rounded-xl bg-[var(--card)] border border-[var(--border)] overflow-hidden">
+          <div class="p-4 border-b border-[var(--border)] bg-[var(--sidebar)] flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="text-xs font-bold px-2 py-0.5 rounded bg-[var(--primary)] text-[var(--primary-foreground)]">${day.date}</span>
+                <span class="text-xs px-2 py-0.5 rounded badge-info">${t(day.tagZh, day.tagEn)}</span>
+                <span class="text-xs text-[var(--muted-foreground)]">${t(day.weatherZh, day.weatherEn)}</span>
+              </div>
+              <h2 class="text-base font-bold mt-1.5">${t(day.titleZh, day.titleEn)}</h2>
+            </div>
+            <a href="${day.routeMapUrl}" target="_blank" rel="noopener noreferrer" class="text-xs px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--link)] hover:underline font-medium shrink-0">
+              ${t("在 Google Maps 打开当日路线 ↗", "Open Day Route in Google Maps ↗")}
+            </a>
+          </div>
+
+          <div class="divide-y divide-[var(--card-border)]">
+            ${day.stops.map(stop => renderStopCard(stop)).join("")}
+          </div>
+        </section>
+      `).join("")}
+    </div>
+  `;
+}
+
+function renderStopCard(stop) {
+  const diffClass = stop.parking.diff === "Easy" ? "badge-easy" : (stop.parking.diff === "Difficult" ? "badge-hard" : "badge-mod");
+  const isParkOpen = !!state.openAccordions[`${stop.id}-park`];
+  const isResOpen = !!state.openAccordions[`${stop.id}-res`];
+  const isNoteOpen = !!state.openAccordions[`${stop.id}-note`];
+
+  const sgvPickerHtml = stop.isSgvSelector ? `
+    <div class="mt-3 p-2.5 rounded-lg bg-[var(--sidebar)] border border-[var(--border)]">
+      <div class="text-xs font-semibold mb-1.5">${t("切换 SGV 中餐候选（实时更新地址、停车与预订方案）：", "Switch SGV Chinese Restaurant Pick (updates parking & reservation live):")}</div>
+      <div class="flex flex-wrap gap-1.5">
+        ${Object.values(SGV_RESTAURANTS).map(r => `
+          <button type="button" data-sgv-pick="${r.id}" class="text-xs px-2.5 py-1.5 rounded-lg border cursor-pointer font-medium ${state.selectedSgv === r.id ? "bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]" : "bg-[var(--card)] border-[var(--border)]"}">
+            ${r.name} · ${r.area}
+          </button>
+        `).join("")}
+      </div>
+    </div>
+  ` : "";
+
+  return `
+    <article class="p-4 space-y-3">
+      <div class="flex flex-wrap items-start justify-between gap-3">
+        <div class="min-w-0 flex-1">
+          <div class="flex flex-wrap items-center gap-2 text-xs">
+            <span class="font-mono font-bold px-2 py-0.5 rounded bg-[var(--secondary)] tabular-nums">${stop.time}</span>
+            <span class="text-[var(--muted-foreground)]">${stop.area}</span>
+            <span class="text-[var(--muted-foreground)]">· ${stop.duration}</span>
+          </div>
+          <h3 class="text-sm sm:text-base font-bold mt-1.5">${stop.title}</h3>
+          <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[var(--muted-foreground)] mt-1">
+            <span><strong>${t("车程：", "Drive:")}</strong> ${stop.driveFromPrev}</span>
+            <span><strong>${t("预估花费：", "Est. Cost:")}</strong> ${stop.estCost}</span>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-1.5 shrink-0 flex-wrap">
+          <span class="text-xs px-2 py-1 rounded-md font-medium ${diffClass}">${t("停车难度", "Parking")}: ${stop.parking.diff}</span>
+          <a href="${stop.mapUrl}" target="_blank" rel="noopener noreferrer" class="text-xs px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--background)] text-[var(--link)] hover:underline font-medium">Maps ↗</a>
+        </div>
+      </div>
+
+      ${sgvPickerHtml}
+
+      <!-- 3 EXPANDABLE ACTION PILLS -->
+      <div class="flex flex-wrap gap-2 pt-1">
+        <button type="button" data-acc="${stop.id}-park" class="text-xs px-3 py-1.5 rounded-lg border font-medium cursor-pointer flex items-center gap-1.5 ${isParkOpen ? "bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]" : "bg-[var(--background)] border-[var(--border)]"}">
+          <span>${t("停车全攻略 (9项)", "Parking Guide (9 pts)")}</span>
+          <span>${isParkOpen ? "▲" : "▼"}</span>
+        </button>
+        <button type="button" data-acc="${stop.id}-res" class="text-xs px-3 py-1.5 rounded-lg border font-medium cursor-pointer flex items-center gap-1.5 ${isResOpen ? "bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]" : "bg-[var(--background)] border-[var(--border)]"}">
+          <span>${t("预订与门票要求", "Reservations & Tickets")}</span>
+          <span>${isResOpen ? "▲" : "▼"}</span>
+        </button>
+        <button type="button" data-acc="${stop.id}-note" class="text-xs px-3 py-1.5 rounded-lg border font-medium cursor-pointer flex items-center gap-1.5 ${isNoteOpen ? "bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]" : "bg-[var(--background)] border-[var(--border)]"}">
+          <span>${t("注意事项 & 天气提示", "Important Notes")} (${stop.notes.length})</span>
+          <span>${isNoteOpen ? "▲" : "▼"}</span>
+        </button>
+      </div>
+
+      <!-- 1. PARKING 9-POINT PANEL -->
+      <div class="accordion-content ${isParkOpen ? "open" : ""} p-3.5 rounded-xl bg-[var(--background)] border border-[var(--border)] space-y-2.5 text-xs">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[var(--card-border)]">
+          <div class="font-bold text-sm">${t("9 项详细停车指南", "Detailed 9-Point Parking Guide")}</div>
+          <a href="${stop.parking.parkMap}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] font-medium hover:opacity-90">${t("导航直达停车场 ↗", "Navigate to Parking ↗")}</a>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+          <div><span class="text-[var(--muted-foreground)] block">${t("1. 车位充裕度", "1. Availability")}</span><strong class="text-[var(--foreground)]">${stop.parking.avail}</strong></div>
+          <div><span class="text-[var(--muted-foreground)] block">${t("2. 推荐停车场 / 车库名", "2. Garage / Lot Name")}</span><strong class="text-[var(--foreground)]">${stop.parking.lot}</strong></div>
+          <div><span class="text-[var(--muted-foreground)] block">${t("3. 停车类型", "3. Parking Type")}</span><strong class="text-[var(--foreground)]">${stop.parking.type}</strong></div>
+          <div><span class="text-[var(--muted-foreground)] block">${t("4. 预估停车费", "4. Estimated Cost")}</span><strong class="text-[var(--foreground)]">${stop.parking.cost}</strong></div>
+          <div><span class="text-[var(--muted-foreground)] block">${t("5. 步行距离", "5. Walking Distance")}</span><strong class="text-[var(--foreground)]">${stop.parking.walk}</strong></div>
+          <div><span class="text-[var(--muted-foreground)] block">${t("6. 营业时段与限制", "6. Restrictions & Hours")}</span><strong class="text-[var(--foreground)]">${stop.parking.hours}</strong></div>
+          <div><span class="text-[var(--muted-foreground)] block">${t("7. 是否需提前订车位", "7. Advance Booking?")}</span><strong class="text-[var(--foreground)]">${stop.parking.advance}</strong></div>
+          <div><span class="text-[var(--muted-foreground)] block">${t("8. 实用难易评级", "8. Practical Difficulty")}</span><span class="inline-block mt-0.5 px-2 py-0.5 rounded font-semibold ${diffClass}">${stop.parking.diff}</span></div>
+          <div class="sm:col-span-2 lg:col-span-3 p-2.5 rounded-lg bg-[var(--card)] border border-[var(--card-border)]">
+            <span class="text-[var(--primary)] font-bold">${t("9. 推荐实战方案：", "9. Recommended Strategy:")}</span> ${stop.parking.tip}
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. RESERVATION MATRIX PANEL -->
+      <div class="accordion-content ${isResOpen ? "open" : ""} p-3.5 rounded-xl bg-[var(--background)] border border-[var(--border)] text-xs">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-2 mb-2.5 border-b border-[var(--card-border)]">
+          <div class="font-bold text-sm">${t("预订与门票核实矩阵", "Reservation & Ticket Requirements")}</div>
+          ${stop.reservation.url ? `<a href="${stop.reservation.url}" target="_blank" rel="noopener noreferrer" class="text-[var(--link)] underline font-medium">${t("官方预订 / 详情链接 ↗", "Official URL ↗")}</a>` : ""}
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+          <div><span class="text-[var(--muted-foreground)] block">${t("必须提前预订?", "Advance Req?")}</span><strong>${stop.reservation.required}</strong></div>
+          <div><span class="text-[var(--muted-foreground)] block">${t("是否推荐预订?", "Recommended?")}</span><strong>${stop.reservation.recommended}</strong></div>
+          <div><span class="text-[var(--muted-foreground)] block">${t("需要门票?", "Ticket Req?")}</span><strong>${stop.reservation.ticket}</strong></div>
+          <div><span class="text-[var(--muted-foreground)] block">${t("定时入场?", "Timed Entry?")}</span><strong>${stop.reservation.timed}</strong></div>
+          <div class="col-span-2"><span class="text-[var(--muted-foreground)] block">${t("建议预订截止 / 提前量", "Booking Lead Time")}</span><strong>${stop.reservation.deadline}</strong></div>
+          <div class="col-span-2"><span class="text-[var(--muted-foreground)] block">${t("价格参考", "Estimated Price")}</span><strong>${stop.reservation.price}</strong></div>
+          <div class="col-span-2 sm:col-span-4 p-2 rounded-lg bg-[var(--card)] border border-[var(--card-border)]">
+            <span class="text-[var(--muted-foreground)]">${t("实时状态：", "Availability Status:")}</span> <strong>${stop.reservation.status}</strong>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. IMPORTANT NOTES PANEL -->
+      <div class="accordion-content ${isNoteOpen ? "open" : ""} p-3.5 rounded-xl bg-[var(--background)] border border-[var(--border)] text-xs space-y-1.5">
+        <div class="font-bold text-sm text-[var(--warning)]">${t("注意事项 & 圣诞假期避坑", "Important Notes & Holiday Warnings")}</div>
+        <ul class="list-disc pl-4 space-y-1.5">
+          ${stop.notes.map(n => `<li>${n}</li>`).join("")}
+        </ul>
+      </div>
+    </article>
+  `;
+}
+
+/* -------------------- 3. INTERACTIVE SVG MAP TAB -------------------- */
+
+function projectPoint(lat, lng, mode) {
+  if (mode === "corridor") {
+    // Bay Area (37.6, -122.4) to LA (33.8, -117.8)
+    const minLng = -122.6, maxLng = -117.6;
+    const minLat = 33.6, maxLat = 37.8;
+    const x = 60 + ((lng - minLng) / (maxLng - minLng)) * 680;
+    const y = 40 + ((maxLat - lat) / (maxLat - minLat)) * 400;
+    return { x: Math.round(x), y: Math.round(y) };
+  }
+  // LA Metro Basin Close-Up: Santa Monica (-118.54) to El Monte/Arcadia (-117.98), Venice (33.95) to Pasadena/Universal (34.18)
+  const minLng = -118.55, maxLng = -117.98;
+  const minLat = 33.95, maxLat = 34.18;
+  const x = 50 + ((lng - minLng) / (maxLng - minLng)) * 700;
+  const y = 36 + ((maxLat - lat) / (maxLat - minLat)) * 408;
+  return { x: Math.round(x), y: Math.round(y) };
+}
+
+function renderMapTab() {
+  const stay = getActiveStay();
+  const mode = state.mapMode;
+  const dayFilter = state.mapDayFilter;
+
+  const laDestinations = [
+    { key: "sgv", label: "SGV 中餐", day: 2, color: "#d97706", ...MAP_PLACES.sgv },
+    { key: "pasadena", label: "Old Pasadena", day: 2, color: "#15803d", ...MAP_PLACES.pasadena },
+    ...(state.toggles.enchant ? [{ key: "enchant", label: "Enchant (Santa Anita)", day: 2, color: "#be123c", ...MAP_PLACES.enchant }] : []),
+    { key: "santamonica", label: "Santa Monica", day: 3, color: "#0369a1", ...MAP_PLACES.santamonica },
+    ...(state.toggles.sawtelle ? [{ key: "sawtelle", label: "Sawtelle", day: 3, color: "#0369a1", ...MAP_PLACES.sawtelle }] : []),
+    ...(state.toggles.venice ? [{ key: "venice", label: "Venice Beach", day: 3, color: "#0369a1", ...MAP_PLACES.venice }] : []),
+    ...(state.toggles.koreatown ? [{ key: "ktown", label: "Koreatown (Park's)", day: 3, color: "#d97706", ...MAP_PLACES.ktown }] : []),
+    ...(state.toggles.universal
+      ? [{ key: "universal", label: "Universal Studios", day: 4, color: "#0f766e", ...MAP_PLACES.universal }]
+      : [
+          { key: "getty", label: "Getty Center", day: 4, color: "#0f766e", ...MAP_PLACES.getty },
+          { key: "grove", label: "The Grove", day: 4, color: "#0f766e", ...MAP_PLACES.grove },
+          { key: "griffith", label: "Griffith Obs.", day: 4, color: "#0f766e", ...MAP_PLACES.griffith }
+        ])
+  ];
+
+  const filteredDest = dayFilter === "all" ? laDestinations : laDestinations.filter(d => String(d.day) === String(dayFilter));
+  const homePt = projectPoint(stay.lat, stay.lng, mode);
+
+  // Build route polylines for LA mode
+  let routeLinesSvg = "";
+  if (mode === "la") {
+    const grouped = {};
+    filteredDest.forEach(d => {
+      grouped[d.day] = grouped[d.day] || [];
+      grouped[d.day].push(d);
+    });
+    const dayColors = { 2: "#be123c", 3: "#0369a1", 4: "#0f766e" };
+    Object.entries(grouped).forEach(([dayNum, list]) => {
+      const pts = [homePt, ...list.map(p => projectPoint(p.lat, p.lng, "la")), homePt];
+      const str = pts.map(p => `${p.x},${p.y}`).join(" ");
+      routeLinesSvg += `<polyline points="${str}" fill="none" stroke="${dayColors[dayNum] || "#166534"}" stroke-width="2.6" stroke-opacity="0.72" class="route-line" />`;
+    });
+  } else {
+    // Full CA Road Trip Corridor: Outbound I-5 South vs Return US-101 North via Santa Barbara
+    const bayPt = projectPoint(37.3688, -122.0363, "corridor");
+    const kettlePt = projectPoint(36.0083, -119.9618, "corridor");
+    const grapePt = projectPoint(34.8190, -118.8900, "corridor");
+    const laPt = projectPoint(stay.lat, stay.lng, "corridor");
+    const sbPt = projectPoint(34.4058, -119.6928, "corridor");
+    const pasoPt = projectPoint(35.6266, -120.6910, "corridor");
+
+    routeLinesSvg += `
+      <polyline points="${bayPt.x},${bayPt.y} ${kettlePt.x},${kettlePt.y} ${grapePt.x},${grapePt.y} ${laPt.x},${laPt.y}" fill="none" stroke="#15803d" stroke-width="3.5" class="route-line" />
+      <polyline points="${laPt.x},${laPt.y} ${sbPt.x},${sbPt.y} ${pasoPt.x},${pasoPt.y} ${bayPt.x},${bayPt.y}" fill="none" stroke="#0369a1" stroke-width="3.5" stroke-dasharray="8 4" />
+    `;
+  }
+
+  // Inspector panel content
+  const selectedStay = STAYS.find(s => s.id === state.selectedMapPin);
+  const selectedPoi = laDestinations.find(p => p.key === state.selectedMapPin) || (state.selectedMapPin === "santabarbara" ? MAP_PLACES.santabarbara : null);
+
+  let inspectorHtml = "";
+  if (selectedStay) {
+    inspectorHtml = `
+      <div class="space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs px-2 py-0.5 rounded font-semibold ${selectedStay.id === stay.id ? "badge-easy" : "badge-info"}">${selectedStay.id === stay.id ? t("当前基地", "Active Base") : t("候选 Airbnb", "Candidate Stay")}</span>
+          <span class="font-bold tabular-nums text-base">$${selectedStay.price4Nights} <span class="text-xs font-normal text-[var(--muted-foreground)]">/ 4N</span></span>
+        </div>
+        <h3 class="font-bold text-sm">${selectedStay.name}</h3>
+        <div class="text-xs text-[var(--muted-foreground)]">${selectedStay.zhArea} · ${selectedStay.rating}★ (${selectedStay.reviews}) · ${selectedStay.bedsBaths}</div>
+        <div class="text-xs p-2.5 rounded-lg bg-[var(--background)] border border-[var(--card-border)] space-y-1">
+          <div><strong>${t("停车：", "Parking:")}</strong> ${t(selectedStay.parkingZh, selectedStay.parkingEn)}</div>
+          <div><strong>${t("去 SGV 中餐：", "To SGV:")}</strong> ${formatDrive(selectedStay, "sgv")}</div>
+          <div><strong>${t("去 Santa Monica：", "To Santa Monica:")}</strong> ${formatDrive(selectedStay, "santamonica")}</div>
+          <div><strong>${t("去 Universal：", "To Universal:")}</strong> ${formatDrive(selectedStay, "universal")}</div>
+          <div><strong>${t("Day 5 往 Santa Barbara：", "To Santa Barbara:")}</strong> ${formatDrive(selectedStay, "sb")}</div>
+        </div>
+        ${selectedStay.id !== stay.id
+          ? `<button type="button" data-select-stay="${selectedStay.id}" class="w-full text-xs py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold cursor-pointer">${t("设为当前住宿基地（同步全站车程与预算）", "Set as Active Base (Sync All Drive Times & Budget)")}</button>`
+          : `<div class="text-xs text-center py-1.5 rounded-lg bg-[var(--secondary)] font-medium">${t("已是当前同步基地 ✓", "Currently Active Base ✓")}</div>`}
+      </div>
+    `;
+  } else if (selectedPoi) {
+    const driveKey = selectedPoi.key === "santabarbara" ? "sb" : selectedPoi.key;
+    const driveInfo = stay.drives[driveKey] ? formatDrive(stay, driveKey) : "—";
+    inspectorHtml = `
+      <div class="space-y-2.5">
+        <div class="flex items-center justify-between">
+          <span class="text-xs px-2 py-0.5 rounded badge-info">Day ${selectedPoi.day}</span>
+          <span class="text-xs text-[var(--muted-foreground)]">${t("基于", "From")} ${stay.shortName}</span>
+        </div>
+        <h3 class="font-bold text-base">${selectedPoi.name}</h3>
+        <div class="p-2.5 rounded-lg bg-[var(--background)] border border-[var(--card-border)] text-xs space-y-1">
+          <div><strong>${t("从当前住宿出发：", "Drive from Active Base:")}</strong> <span class="text-[var(--primary)] font-semibold">${driveInfo}</span></div>
+          <div><strong>${t("坐标：", "Coords:")}</strong> ${selectedPoi.lat.toFixed(4)}, ${selectedPoi.lng.toFixed(4)}</div>
+        </div>
+        <div class="flex gap-2">
+          <a href="https://www.google.com/maps/dir/${encodeURIComponent(stay.enArea + ", CA")}/${selectedPoi.lat},${selectedPoi.lng}" target="_blank" rel="noopener noreferrer" class="flex-1 text-center text-xs py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-medium">Google Maps 导航 ↗</a>
+          <button type="button" data-jump-day="${selectedPoi.day}" class="flex-1 text-xs py-2 rounded-lg border border-[var(--border)] bg-[var(--background)] font-medium cursor-pointer">${t("查看 Day " + selectedPoi.day + " 停车详情", "View Day " + selectedPoi.day + " Parking")}</button>
+        </div>
+      </div>
+    `;
+  } else {
+    inspectorHtml = `<p class="text-xs text-[var(--muted-foreground)]">${t("点击地图上的任意房源或景点图钉查看实时车程与导航。", "Click any stay or attraction pin on the map to inspect drive times & directions.")}</p>`;
+  }
+
+  return `
+    <!-- MAP CONTROLS -->
+    <section class="p-3 sm:p-4 rounded-xl bg-[var(--card)] border border-[var(--border)] flex flex-wrap items-center justify-between gap-2.5">
+      <div class="flex items-center gap-1.5 flex-wrap">
+        <button type="button" data-map-mode="la" class="text-xs px-3 py-1.5 rounded-lg border font-medium cursor-pointer ${mode === "la" ? "bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]" : "bg-[var(--background)] border-[var(--border)]"}">${t("LA 盆地与 4 套房源视图", "LA Metro & 4 Stays View")}</button>
+        <button type="button" data-map-mode="corridor" class="text-xs px-3 py-1.5 rounded-lg border font-medium cursor-pointer ${mode === "corridor" ? "bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]" : "bg-[var(--background)] border-[var(--border)]"}">${t("加州全程路线 (I-5 去 / 101 SB 回)", "Full CA Corridor (I-5 S / 101 N SB)")}</button>
+      </div>
+
+      ${mode === "la" ? `
+        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+          ${[
+            { id: "all", label: t("全部点位", "All Stops") },
+            { id: "2", label: "Day 2 (SGV/Enchant)" },
+            { id: "3", label: "Day 3 (Beach/K-Town)" },
+            { id: "4", label: state.toggles.universal ? "Day 4 (Universal)" : "Day 4 (Getty/Griffith)" }
+          ].map(f => `
+            <button type="button" data-map-day="${f.id}" class="whitespace-nowrap text-xs px-2.5 py-1 rounded-lg border cursor-pointer font-medium ${dayFilter === f.id ? "bg-[var(--secondary)] border-[var(--primary)] text-[var(--foreground)]" : "bg-[var(--background)] border-[var(--border)] text-[var(--muted-foreground)]"}">${f.label}</button>
+          `).join("")}
+        </div>
+      ` : `<span class="text-xs text-[var(--muted-foreground)]">${t("绿线：12/23 去程 I-5 直达 · 蓝虚线：12/27 返程 US-101 玩 Santa Barbara", "Green: Dec 23 I-5 Direct · Blue Dashed: Dec 27 US-101 Return via Santa Barbara")}</span>`}
+    </section>
+
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+      <!-- SVG MAP CANVAS (100% SELF-CONTAINED, ZERO EXTERNAL TILE FAILURES) -->
+      <div class="lg:col-span-8 p-3 rounded-xl bg-[var(--card)] border border-[var(--border)] overflow-x-auto">
+        <svg viewBox="0 0 800 480" class="w-full min-w-[540px] h-auto rounded-lg border border-[var(--card-border)]" style="background: var(--sidebar);">
+          ${mode === "la" ? `
+            <!-- Pacific Ocean / Santa Monica Bay Stylized Coastline -->
+            <path d="M 0,255 C 55,270 95,305 130,365 C 155,405 170,445 185,480 L 0,480 Z" fill="#0369a1" fill-opacity="0.16" stroke="#0369a1" stroke-opacity="0.35" stroke-width="1.5" />
+            <text x="16" y="420" fill="#0369a1" font-size="12" font-weight="600" opacity="0.8">Pacific Ocean</text>
+            <text x="16" y="438" fill="#0369a1" font-size="12" opacity="0.7">Santa Monica Bay</text>
+
+            <!-- Mountain Labels -->
+            <text x="520" y="34" fill="var(--muted-foreground)" font-size="12" opacity="0.65">▲ San Gabriel Mountains</text>
+            <text x="95" y="135" fill="var(--muted-foreground)" font-size="12" opacity="0.65">▲ Santa Monica Mtns</text>
+
+            <!-- Stylized Major Freeway Corridors -->
+            <!-- I-10 East-West -->
+            <path d="M 110,320 Q 320,300 470,295 T 770,275" fill="none" stroke="var(--border)" stroke-width="4" />
+            <text x="275" y="315" fill="var(--muted-foreground)" font-size="12">I-10</text>
+            <!-- I-405 North-South Westside -->
+            <path d="M 175,40 Q 178,220 225,465" fill="none" stroke="var(--border)" stroke-width="3.5" />
+            <text x="184" y="210" fill="var(--muted-foreground)" font-size="12">I-405</text>
+            <!-- US-101 / CA-134 / I-210 -->
+            <path d="M 110,65 Q 290,95 435,285" fill="none" stroke="var(--border)" stroke-width="3.5" />
+            <text x="330" y="168" fill="var(--muted-foreground)" font-size="12">US-101</text>
+            <path d="M 330,105 Q 520,105 765,118" fill="none" stroke="var(--border)" stroke-width="3.5" />
+            <text x="695" y="135" fill="var(--muted-foreground)" font-size="12">I-210</text>
+            <!-- I-5 -->
+            <path d="M 305,20 Q 400,175 455,310 T 590,470" fill="none" stroke="var(--border)" stroke-width="3.5" />
+            <text x="418" y="206" fill="var(--muted-foreground)" font-size="12">I-5</text>
+
+            <!-- Active Route Polylines -->
+            ${routeLinesSvg}
+
+            <!-- Destination Pins (explicit collision-free label placements) -->
+            ${filteredDest.map(p => {
+              const pt = projectPoint(p.lat, p.lng, "la");
+              const isSel = state.selectedMapPin === p.key;
+              const pillW = Math.max(88, Math.round(p.label.length * 8.4) + 18);
+              const offsets = {
+                santamonica: { dx: 13, dy: -10 },
+                venice: { dx: 13, dy: -10 },
+                sawtelle: { dx: 13, dy: -10 },
+                getty: { dx: 13, dy: -10 },
+                universal: { dx: -(pillW + 13), dy: -10 },
+                grove: { dx: -(pillW + 13), dy: -10 },
+                griffith: { dx: 13, dy: -10 },
+                ktown: { dx: -(pillW + 13), dy: -10 },
+                pasadena: { dx: -52, dy: -34 },
+                enchant: { dx: -(pillW + 13), dy: -10 },
+                sgv: { dx: -10, dy: 14 }
+              };
+              const off = offsets[p.key] || { dx: 13, dy: -10 };
+              const rx = Math.max(6, Math.min(800 - pillW - 6, pt.x + off.dx));
+              const ry = Math.max(6, Math.min(480 - 24, pt.y + off.dy));
+              return `
+                <g class="map-pin" data-map-pin="${p.key}">
+                  <circle cx="${pt.x}" cy="${pt.y}" r="${isSel ? 11 : 8}" fill="${p.color}" stroke="#ffffff" stroke-width="2.5" />
+                  <text x="${pt.x}" y="${pt.y + 4}" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="700">${p.day}</text>
+                  <rect x="${rx}" y="${ry}" width="${pillW}" height="22" rx="5" fill="var(--card)" fill-opacity="0.95" stroke="${isSel ? p.color : "var(--border)"}" stroke-width="${isSel ? 1.8 : 1}" />
+                  <text x="${rx + 8}" y="${ry + 15}" fill="var(--foreground)" font-size="12" font-weight="600">${p.label}</text>
+                </g>
+              `;
+            }).join("")}
+
+            <!-- 4 Airbnb Stay Pins (Squares/Houses with generous pill widths & zero overlaps) -->
+            ${STAYS.map(s => {
+              const pt = projectPoint(s.lat, s.lng, "la");
+              const isActive = s.id === stay.id;
+              const isSel = state.selectedMapPin === s.id;
+              const fill = isActive ? "#f59e0b" : "#475569";
+              const labelText = `${s.shortName} $${s.price4Nights}`;
+              const pillW = Math.max(128, Math.round(labelText.length * 7.8) + 20);
+              const stayOffsets = {
+                "little-tokyo": { dx: 15, dy: -26 },
+                "central-alameda": { dx: 15, dy: -11 },
+                "alhambra": { dx: -(pillW + 15), dy: -22 },
+                "el-monte": { dx: -56, dy: 28 }
+              };
+              const off = stayOffsets[s.id] || { dx: 15, dy: -11 };
+              const rx = Math.max(6, Math.min(800 - pillW - 6, pt.x + off.dx));
+              const ry = Math.max(6, Math.min(480 - 26, pt.y + off.dy));
+              return `
+                <g class="map-pin" data-map-pin="${s.id}">
+                  <rect x="${pt.x - (isActive ? 10 : 8)}" y="${pt.y - (isActive ? 10 : 8)}" width="${isActive ? 20 : 16}" height="${isActive ? 20 : 16}" rx="4" fill="${fill}" stroke="#ffffff" stroke-width="${isActive || isSel ? 2.8 : 2}" />
+                  <text x="${pt.x}" y="${pt.y + 4}" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="700">H</text>
+                  <rect x="${rx}" y="${ry}" width="${pillW}" height="22" rx="5" fill="${isActive ? "#f59e0b" : "var(--card)"}" fill-opacity="0.97" stroke="${isSel || isActive ? "#d97706" : "var(--border)"}" stroke-width="${isActive ? 1.8 : 1.2}" />
+                  <text x="${rx + 8}" y="${ry + 15}" fill="${isActive ? "#111827" : "var(--foreground)"}" font-size="12" font-weight="700">${labelText}</text>
+                </g>
+              `;
+            }).join("")}
+          ` : `
+            <!-- FULL CALIFORNIA CORRIDOR VIEW -->
+            <path d="M 0,120 C 75,180 120,255 180,310 C 265,365 365,375 490,395 C 575,412 630,440 690,480 L 0,480 Z" fill="#0369a1" fill-opacity="0.16" stroke="#0369a1" stroke-opacity="0.35" stroke-width="1.5" />
+            <text x="48" y="438" fill="#0369a1" font-size="14" font-weight="600" opacity="0.8">Pacific Ocean</text>
+
+            ${routeLinesSvg}
+
+            <!-- Corridor Waypoints (bounds-safe callouts) -->
+            ${[
+              { id: "bayarea", label: "SF Bay Area (Start & End)", lat: 37.3688, lng: -122.0363, color: "#15803d", sub: "12/23 12:30 PM 出发", side: "right", dy: -18 },
+              { id: "kettleman", label: "Kettleman City (I-5 加油站)", lat: 36.0083, lng: -119.9618, color: "#15803d", sub: "Day 1 去程休息", side: "right", dy: -18 },
+              { id: "pasorobles", label: "Paso Robles (US-101 休息)", lat: 35.6266, lng: -120.6910, color: "#0369a1", sub: "Day 5 返程加油", side: "left", dy: -18 },
+              { id: "santabarbara", label: "Santa Barbara (仅返程玩!)", lat: 34.4058, lng: -119.6928, color: "#0369a1", sub: "12/27 法院+栈桥+Brophy", side: "left", dy: -22 },
+              { id: stay.id, label: `LA Base: ${stay.shortName}`, lat: stay.lat, lng: stay.lng, color: "#f59e0b", sub: "12/23–12/27 (4 Nights)", side: "left", dy: 12 }
+            ].map(wp => {
+              const pt = projectPoint(wp.lat, wp.lng, "corridor");
+              const boxW = 228;
+              const rx = wp.side === "left"
+                ? Math.max(8, pt.x - boxW - 14)
+                : Math.min(800 - boxW - 8, pt.x + 14);
+              const ry = Math.max(8, Math.min(480 - 44, pt.y + wp.dy));
+              return `
+                <g class="map-pin" data-map-pin="${wp.id === "santabarbara" || wp.id === stay.id ? wp.id : stay.id}">
+                  <circle cx="${pt.x}" cy="${pt.y}" r="9" fill="${wp.color}" stroke="#ffffff" stroke-width="2.5" />
+                  <rect x="${rx}" y="${ry}" width="${boxW}" height="38" rx="6" fill="var(--card)" fill-opacity="0.96" stroke="${wp.id === stay.id ? "#f59e0b" : "var(--border)"}" stroke-width="${wp.id === stay.id ? 1.6 : 1}" />
+                  <text x="${rx + 8}" y="${ry + 15}" fill="var(--foreground)" font-size="12" font-weight="700">${wp.label}</text>
+                  <text x="${rx + 8}" y="${ry + 31}" fill="var(--muted-foreground)" font-size="12">${wp.sub}</text>
+                </g>
+              `;
+            }).join("")}
+          `}
+        </svg>
+
+        <div class="mt-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--muted-foreground)]">
+          <div class="flex flex-wrap items-center gap-3">
+            <span class="flex items-center gap-1"><span class="inline-block w-3 h-3 rounded bg-amber-500"></span> ${t("当前住宿基地", "Active Base")}</span>
+            <span class="flex items-center gap-1"><span class="inline-block w-3 h-3 rounded bg-slate-600"></span> ${t("其他 3 套房源", "Other 3 Stays")}</span>
+            <span class="flex items-center gap-1"><span class="inline-block w-3 h-3 rounded-full bg-rose-700"></span> Day 2</span>
+            <span class="flex items-center gap-1"><span class="inline-block w-3 h-3 rounded-full bg-sky-700"></span> Day 3</span>
+            <span class="flex items-center gap-1"><span class="inline-block w-3 h-3 rounded-full bg-teal-700"></span> Day 4</span>
+          </div>
+          <span>${t("点击任意圆点/方块查看详情", "Click any pin to inspect")}</span>
+        </div>
+      </div>
+
+      <!-- INSPECTOR SIDEBAR -->
+      <div class="lg:col-span-4 space-y-3">
+        <div class="p-4 rounded-xl bg-[var(--card)] border border-[var(--border)]">
+          <div class="text-xs font-semibold uppercase tracking-wide text-[var(--muted-foreground)] mb-2">${t("点位详情面板", "Selected Pin Details")}</div>
+          ${inspectorHtml}
+        </div>
+
+        <div class="p-4 rounded-xl bg-[var(--card)] border border-[var(--border)] space-y-2">
+          <div class="text-xs font-bold">${t("一键在 Google Maps 打开多站导航", "One-Click Multi-Stop Google Maps")}</div>
+          ${buildDaysData().map(d => `
+            <a href="${d.routeMapUrl}" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between px-2.5 py-2 rounded-lg bg-[var(--background)] border border-[var(--card-border)] hover:border-[var(--primary)] text-xs">
+              <span class="font-medium truncate">Day ${d.day} · ${d.date.split(" (")[0]}</span>
+              <span class="text-[var(--link)] shrink-0 ml-2">${t("打开路线 ↗", "Open ↗")}</span>
+            </a>
+          `).join("")}
+        </div>
+      </div>
+    </section>
+  `;
+}
+
+/* -------------------- 4. ACCOMMODATION COMPARISON TAB -------------------- */
+
+function renderStaysTab() {
+  const activeStay = getActiveStay();
+  const filtered = STAYS.filter(s => {
+    if (state.stayFilter === "recommended") return s.recommended || s.rank <= 2;
+    if (state.stayFilter === "freeCancel") return s.freeCancelKnown;
+    if (state.stayFilter === "under1000") return s.price4Nights < 1000;
+    if (state.stayFilter === "gated") return s.gatedGarage;
+    return true;
+  });
+
+  const destRows = [
+    { key: "sgv", label: t("SGV 中餐区 (Rosemead/MPK/Alhambra)", "SGV Chinese (Rosemead/MPK/Alhambra)") },
+    { key: "pasadena", label: "Old Pasadena" },
+    { key: "enchant", label: "Santa Anita Park (Enchant Christmas)" },
+    { key: "santamonica", label: "Santa Monica Pier" },
+    { key: "sawtelle", label: "Sawtelle Japantown" },
+    { key: "venice", label: "Venice Beach" },
+    { key: "ktown", label: "Koreatown (Park's BBQ)" },
+    { key: "universal", label: "Universal Studios Hollywood" },
+    { key: "sb", label: t("Day 5 返程往 Santa Barbara (上 101 N)", "Day 5 Return to Santa Barbara (US-101 N)") }
+  ];
+
+  return `
+    <!-- WISHLIST HEADER + FILTERS -->
+    <section class="p-4 rounded-xl bg-[var(--card)] border border-[var(--border)] space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="text-base font-bold">${t("4 套真实 Airbnb 心愿单对比 (Dec 23–27, 4 晚含税总价)", "4 Real Airbnb Wishlist Properties (Dec 23–27, 4-Night Totals)")}</h2>
+          <p class="text-xs text-[var(--muted-foreground)] mt-0.5">${t("点击“设为当前基地”可一键同步全站每日车程、地图红线与预算表 · 绝不虚构房源链接", "Click 'Set as Active Base' to sync drive times, map routes & budget · Zero fabricated listing URLs")}</p>
+        </div>
+        <a href="${AIRBNB_WISHLIST_URL}" target="_blank" rel="noopener noreferrer" class="text-xs px-3 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-medium hover:opacity-90">
+          ${t("打开原始 Airbnb 心愿单 ↗", "Open Original Airbnb Wishlist ↗")}
+        </a>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+        <div class="flex flex-wrap gap-1.5">
+          ${[
+            { id: "all", label: t("全部 (4)", "All (4)") },
+            { id: "recommended", label: t("推荐前二", "Top 2 Picks") },
+            { id: "freeCancel", label: t("已明示免费取消", "Known Free Cancel") },
+            { id: "under1000", label: t("4晚 < $1,000", "Under $1,000") },
+            { id: "gated", label: t("地下门禁车库", "Gated Underground") }
+          ].map(f => `
+            <button type="button" data-stay-filter="${f.id}" class="text-xs px-2.5 py-1 rounded-lg border font-medium cursor-pointer ${state.stayFilter === f.id ? "bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]" : "bg-[var(--background)] border-[var(--border)]"}">${f.label}</button>
+          `).join("")}
+        </div>
+
+        <label class="flex items-center gap-1.5 text-xs px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--background)] cursor-pointer">
+          <input type="checkbox" id="stays-traffic-toggle" ${state.holidayTraffic ? "checked" : ""} class="accent-[var(--primary)]" />
+          <span>${t("矩阵叠加 +20 min 圣诞堵车", "Add +20 min Holiday Traffic")}</span>
+        </label>
+      </div>
+    </section>
+
+    <!-- 4 STAY CARDS -->
+    <section class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      ${filtered.map(s => {
+        const isActive = s.id === activeStay.id;
+        const savedUrl = state.customStayUrls[s.id] || "";
+        return `
+          <div class="p-4 rounded-xl bg-[var(--card)] border-2 ${isActive ? "border-[var(--primary)]" : "border-[var(--border)]"} flex flex-col justify-between gap-3">
+            <div class="space-y-2.5">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <span class="text-xs font-bold px-2 py-0.5 rounded ${s.recommended ? "badge-easy" : (s.rank === 2 ? "badge-info" : "badge-mod")}">
+                      #${s.rank} ${s.recommended ? t("综合首选推荐", "Top Pick") : (s.rank === 2 ? t("备选推荐", "Runner-Up") : t("谨慎考虑", "Caveats"))}
+                    </span>
+                    ${isActive ? `<span class="text-xs font-bold px-2 py-0.5 rounded bg-[var(--primary)] text-[var(--primary-foreground)]">${t("当前同步中", "Active Base")}</span>` : ""}
+                  </div>
+                  <h3 class="text-sm sm:text-base font-bold mt-1.5">${s.name}</h3>
+                  <div class="text-xs text-[var(--muted-foreground)]">${t(s.zhArea, s.enArea)} · ${s.host}</div>
+                </div>
+                <div class="text-right shrink-0">
+                  <div class="text-lg font-bold tabular-nums text-[var(--primary)]">$${s.price4Nights.toLocaleString()}</div>
+                  ${s.origPrice > s.price4Nights ? `<div class="text-xs line-through text-[var(--muted-foreground)] tabular-nums">$${s.origPrice}</div>` : ""}
+                  <div class="text-xs text-[var(--muted-foreground)]">${t("4晚总价", "4 nights")}</div>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-2 gap-2 p-2.5 rounded-lg bg-[var(--background)] border border-[var(--card-border)] text-xs">
+                <div><span class="text-[var(--muted-foreground)]">${t("评分：", "Rating:")}</span> <strong>${s.rating}★ (${s.reviews})</strong></div>
+                <div><span class="text-[var(--muted-foreground)]">${t("Wi-Fi：", "Wi-Fi:")}</span> <strong>${s.wifi}</strong></div>
+                <div class="col-span-2"><span class="text-[var(--muted-foreground)]">${t("房型：", "Layout:")}</span> <strong>${s.bedsBaths}</strong></div>
+                <div class="col-span-2"><span class="text-[var(--muted-foreground)]">${t("停车：", "Parking:")}</span> <strong>${t(s.parkingZh, s.parkingEn)}</strong></div>
+                <div class="col-span-2"><span class="text-[var(--muted-foreground)]">${t("退改：", "Cancel:")}</span> <strong>${t(s.cancelZh, s.cancelEn)}</strong></div>
+              </div>
+
+              <div class="space-y-1 text-xs">
+                <div class="font-semibold text-[var(--success)]">${t("核心优势：", "Strengths:")}</div>
+                <ul class="list-disc pl-4 space-y-0.5 text-[var(--muted-foreground)]">
+                  ${(state.lang === "zh" ? s.prosZh : s.prosEn).map(p => `<li>${p}</li>`).join("")}
+                </ul>
+              </div>
+
+              <div class="space-y-1 text-xs">
+                <div class="font-semibold text-[var(--warning)]">${t("避坑与留意点：", "Caveats:")}</div>
+                <ul class="list-disc pl-4 space-y-0.5 text-[var(--muted-foreground)]">
+                  ${(state.lang === "zh" ? s.caveatsZh : s.caveatsEn).map(c => `<li>${c}</li>`).join("")}
+                </ul>
+              </div>
+
+              <!-- OPTIONAL REAL URL PASTE-IN -->
+              <div class="pt-1">
+                <label class="text-xs text-[var(--muted-foreground)] block mb-1">${t("粘贴该房源直达 Airbnb 链接（本地保存，不虚构链接）：", "Paste direct Airbnb listing URL (saved locally):")}</label>
+                <div class="flex gap-1.5">
+                  <input type="url" data-stay-url="${s.id}" value="${savedUrl.replace(/"/g, "&quot;")}" placeholder="https://www.airbnb.com/rooms/..." class="flex-1 min-w-0 text-xs px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)]" />
+                  ${savedUrl ? `<a href="${savedUrl}" target="_blank" rel="noopener noreferrer" class="text-xs px-2.5 py-1.5 rounded-lg border border-[var(--border)] text-[var(--link)] font-medium shrink-0">打开 ↗</a>` : ""}
+                </div>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-2 pt-2 border-t border-[var(--card-border)]">
+              <button type="button" data-select-stay="${s.id}" class="flex-1 text-xs py-2 rounded-lg font-semibold cursor-pointer ${isActive ? "bg-[var(--secondary)] text-[var(--foreground)]" : "bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90"}">
+                ${isActive ? t("✓ 当前已选定为同步基地", "✓ Active Synced Base") : t("设为当前基地（同步车程与预算）", "Set as Active Base")}
+              </button>
+              <button type="button" data-view-on-map="${s.id}" class="text-xs px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] cursor-pointer font-medium">${t("地图查看", "Map")}</button>
+            </div>
+          </div>
+        `;
+      }).join("")}
+    </section>
+
+    <!-- 9-DESTINATION DRIVE TIME MATRIX -->
+    <section class="p-4 rounded-xl bg-[var(--card)] border border-[var(--border)] space-y-3">
+      <div>
+        <h3 class="text-base font-bold">${t("9 大行程景点驾驶距离 & 耗时全对比矩阵", "9-Destination Distance & Drive-Time Comparison Matrix")}</h3>
+        <p class="text-xs text-[var(--muted-foreground)] mt-0.5">${t("单程参考 · 附 Glendale / Burbank 历史备选区域基准对照（高亮列为当前选中基地）", "One-way estimates · Includes Glendale & Burbank reference benchmarks (highlighted column = active base)")}</p>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-xs border-collapse min-w-[720px]">
+          <thead>
+            <tr class="border-b border-[var(--border)] text-left bg-[var(--sidebar)]">
+              <th class="p-2.5 font-semibold">${t("行程目的地", "Destination")}</th>
+              ${STAYS.map(s => `
+                <th class="p-2.5 font-semibold ${s.id === activeStay.id ? "text-[var(--primary)] bg-[var(--accent)]" : ""}">
+                  ${s.shortName}<br/><span class="font-normal text-[var(--muted-foreground)]">$${s.price4Nights}</span>
+                </th>
+              `).join("")}
+              ${REF_AREAS.map(r => `<th class="p-2.5 font-medium text-[var(--muted-foreground)]">${t(r.name, r.enName)}</th>`).join("")}
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-[var(--card-border)]">
+            ${destRows.map(row => `
+              <tr>
+                <td class="p-2.5 font-medium">${row.label}</td>
+                ${STAYS.map(s => `
+                  <td class="p-2.5 tabular-nums ${s.id === activeStay.id ? "bg-[var(--accent)] font-semibold" : ""}">${formatDrive(s, row.key)}</td>
+                `).join("")}
+                ${REF_AREAS.map(r => `<td class="p-2.5 tabular-nums text-[var(--muted-foreground)]">${r.drives[row.key]}</td>`).join("")}
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  `;
+}
+
+/* -------------------- 5. COST CALCULATOR TAB -------------------- */
+
+function renderBudgetTab() {
+  const stay = getActiveStay();
+  const b = computeBudget();
+  const c = state.costs;
+  const pct = val => Math.max(0, Math.round((val / Math.max(1, b.total)) * 100));
+
+  return `
+    <!-- TOP TOTAL & SCENARIO CARDS -->
+    <section class="grid grid-cols-1 md:grid-cols-3 gap-3">
+      <div class="p-4 rounded-xl bg-[var(--card)] border-2 border-[var(--primary)]">
+        <div class="text-xs text-[var(--muted-foreground)]">${t("当前配置预估总计 (2人)", "Expected Total (2 People)")}</div>
+        <div class="text-3xl font-bold mt-1 tabular-nums text-[var(--primary)]">$${b.total.toLocaleString()}</div>
+        <div class="text-xs text-[var(--muted-foreground)] mt-1 tabular-nums">${t("人均", "Per person")}: <strong>$${b.perPerson.toLocaleString()}</strong> · ${t("基地", "Base")}: ${stay.shortName}</div>
+      </div>
+
+      <div class="p-4 rounded-xl bg-[var(--card)] border border-[var(--border)]">
+        <div class="text-xs text-[var(--muted-foreground)]">${t("省钱紧凑情景 (El Monte + 精简餐饮)", "Budget Scenario (Lean)")}</div>
+        <div class="text-2xl font-bold mt-1 tabular-nums text-[var(--success)]">$${b.minScenario.toLocaleString()}</div>
+        <div class="text-xs text-[var(--muted-foreground)] mt-1 tabular-nums">${t("人均约", "Per person")}: $${Math.round(b.minScenario / 2).toLocaleString()}</div>
+      </div>
+
+      <div class="p-4 rounded-xl bg-[var(--card)] border border-[var(--border)]">
+        <div class="text-xs text-[var(--muted-foreground)]">${t("高配宽松情景 (+Express/Valet/购物缓冲)", "Comfort / Peak Holiday Scenario")}</div>
+        <div class="text-2xl font-bold mt-1 tabular-nums text-[var(--warning)]">$${b.highScenario.toLocaleString()}</div>
+        <div class="text-xs text-[var(--muted-foreground)] mt-1 tabular-nums">${t("人均约", "Per person")}: $${Math.round(b.highScenario / 2).toLocaleString()}</div>
+      </div>
+    </section>
+
+    <!-- CATEGORY BREAKDOWN BAR -->
+    <section class="p-4 rounded-xl bg-[var(--card)] border border-[var(--border)] space-y-3">
+      <h2 class="text-base font-bold">${t("分类费用拆解", "Cost Breakdown by Category")}</h2>
+      <div class="w-full h-4 rounded-full overflow-hidden flex bg-[var(--secondary)]">
+        <div style="width:${pct(b.accommodation)}%; background: var(--chart-1);" title="Accommodation"></div>
+        <div style="width:${pct(b.foodFuelTotal)}%; background: var(--chart-2);" title="Food & Fuel"></div>
+        <div style="width:${pct(b.attractionsTotal)}%; background: var(--chart-3);" title="Attractions"></div>
+        <div style="width:${pct(b.parkingTotal)}%; background: var(--chart-4);" title="Parking"></div>
+        <div style="width:${pct(b.misc)}%; background: var(--chart-5);" title="Misc"></div>
+      </div>
+      <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5 text-xs">
+        <div class="p-2.5 rounded-lg bg-[var(--background)] border border-[var(--card-border)]">
+          <div class="flex items-center gap-1.5 text-[var(--muted-foreground)]"><span class="w-2.5 h-2.5 rounded-full" style="background:var(--chart-1)"></span>${t("住宿 (4晚)", "Accommodation")}</div>
+          <div class="font-bold text-sm mt-1 tabular-nums">$${b.accommodation.toLocaleString()} (${pct(b.accommodation)}%)</div>
+        </div>
+        <div class="p-2.5 rounded-lg bg-[var(--background)] border border-[var(--card-border)]">
+          <div class="flex items-center gap-1.5 text-[var(--muted-foreground)]"><span class="w-2.5 h-2.5 rounded-full" style="background:var(--chart-2)"></span>${t("餐饮 + 油费", "Food & Fuel")}</div>
+          <div class="font-bold text-sm mt-1 tabular-nums">$${b.foodFuelTotal.toLocaleString()} (${pct(b.foodFuelTotal)}%)</div>
+        </div>
+        <div class="p-2.5 rounded-lg bg-[var(--background)] border border-[var(--card-border)]">
+          <div class="flex items-center gap-1.5 text-[var(--muted-foreground)]"><span class="w-2.5 h-2.5 rounded-full" style="background:var(--chart-3)"></span>${t("景点门票", "Attractions")}</div>
+          <div class="font-bold text-sm mt-1 tabular-nums">$${b.attractionsTotal.toLocaleString()} (${pct(b.attractionsTotal)}%)</div>
+        </div>
+        <div class="p-2.5 rounded-lg bg-[var(--background)] border border-[var(--card-border)]">
+          <div class="flex items-center gap-1.5 text-[var(--muted-foreground)]"><span class="w-2.5 h-2.5 rounded-full" style="background:var(--chart-4)"></span>${t("全程停车", "All Parking")}</div>
+          <div class="font-bold text-sm mt-1 tabular-nums">$${b.parkingTotal.toLocaleString()} (${pct(b.parkingTotal)}%)</div>
+        </div>
+        <div class="p-2.5 rounded-lg bg-[var(--background)] border border-[var(--card-border)]">
+          <div class="flex items-center gap-1.5 text-[var(--muted-foreground)]"><span class="w-2.5 h-2.5 rounded-full" style="background:var(--chart-5)"></span>${t("应急杂费", "Misc")}</div>
+          <div class="font-bold text-sm mt-1 tabular-nums">$${b.misc.toLocaleString()} (${pct(b.misc)}%)</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- EDITABLE 10-CATEGORY INPUT TABLE -->
+    <section class="p-4 rounded-xl bg-[var(--card)] border border-[var(--border)] space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h3 class="text-base font-bold">${t("可编辑费用明细（USD · 修改数字自动重算）", "Editable Cost Assumptions (USD · Auto-Recalculates)")}</h3>
+          <p class="text-xs text-[var(--muted-foreground)]">${t("绿色标签为已核实 2026 报价/官方费率，黄色标签为规划假设估算", "Green = Verified 2026 quote/rate · Amber = Planning assumption")}</p>
+        </div>
+        <div class="flex flex-wrap gap-2 text-xs">
+          <label class="flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--background)] cursor-pointer">
+            <input type="checkbox" data-toggle="enchant" ${state.toggles.enchant ? "checked" : ""} class="accent-[var(--primary)]" /> Enchant
+          </label>
+          <label class="flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--background)] cursor-pointer">
+            <input type="checkbox" data-toggle="universal" ${state.toggles.universal ? "checked" : ""} class="accent-[var(--primary)]" /> Universal
+          </label>
+          <label class="flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--background)] cursor-pointer ${!state.toggles.universal ? "opacity-50" : ""}">
+            <input type="checkbox" data-toggle="expressPass" ${state.toggles.expressPass ? "checked" : ""} ${!state.toggles.universal ? "disabled" : ""} class="accent-[var(--primary)]" /> Express Pass
+          </label>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-xs border-collapse min-w-[600px]">
+          <thead>
+            <tr class="border-b border-[var(--border)] bg-[var(--sidebar)] text-left">
+              <th class="p-2.5">${t("费用类别", "Category")}</th>
+              <th class="p-2.5">${t("数据性质", "Source Basis")}</th>
+              <th class="p-2.5">${t("单价 / 输入 (USD)", "Editable Input (USD)")}</th>
+              <th class="p-2.5 text-right">${t("2人小计", "Subtotal")}</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-[var(--card-border)]">
+            <tr>
+              <td class="p-2.5 font-medium">${t(`Airbnb 4 晚住宿 (${stay.shortName})`, `Airbnb 4 Nights (${stay.shortName})`)}</td>
+              <td class="p-2.5"><span class="px-1.5 py-0.5 rounded badge-easy">${t("已核实房源页报价", "Verified Listing Quote")}</span></td>
+              <td class="p-2.5"><input type="number" min="0" step="10" data-cost="airbnb" value="${b.accommodation}" class="w-28 px-2 py-1 rounded border border-[var(--border)] bg-[var(--background)] tabular-nums" /></td>
+              <td class="p-2.5 text-right font-bold tabular-nums">$${b.accommodation.toLocaleString()}</td>
+            </tr>
+            <tr>
+              <td class="p-2.5 font-medium">${t("往返及市内油费 (~850 mi)", "Fuel / Driving (~850 mi)")}</td>
+              <td class="p-2.5"><span class="px-1.5 py-0.5 rounded badge-mod">${t("规划估算", "Planning Est.")}</span></td>
+              <td class="p-2.5"><input type="number" min="0" step="10" data-cost="fuel" value="${c.fuel}" class="w-28 px-2 py-1 rounded border border-[var(--border)] bg-[var(--background)] tabular-nums" /></td>
+              <td class="p-2.5 text-right font-bold tabular-nums">$${b.fuel.toLocaleString()}</td>
+            </tr>
+            <tr>
+              <td class="p-2.5 font-medium">${t("5天餐饮总计 (2人 · 含烤鸭/KBBQ/海鲜)", "Food for 2 (Duck, KBBQ, Seafood, Coffee)")}</td>
+              <td class="p-2.5"><span class="px-1.5 py-0.5 rounded badge-mod">${t("规划估算", "Planning Est.")}</span></td>
+              <td class="p-2.5"><input type="number" min="0" step="20" data-cost="food" value="${c.food}" class="w-28 px-2 py-1 rounded border border-[var(--border)] bg-[var(--background)] tabular-nums" /></td>
+              <td class="p-2.5 text-right font-bold tabular-nums">$${b.food.toLocaleString()}</td>
+            </tr>
+            <tr class="${!state.toggles.enchant ? "opacity-45" : ""}">
+              <td class="p-2.5 font-medium">${t("Enchant Christmas 门票 (×2人)", "Enchant Christmas Admission (×2)")}</td>
+              <td class="p-2.5"><span class="px-1.5 py-0.5 rounded badge-mod">${t("估算 ($29起/平安夜浮动)", "Est. (from $29)")}</span></td>
+              <td class="p-2.5"><input type="number" min="0" step="5" data-cost="enchantTicketPerPerson" value="${c.enchantTicketPerPerson}" ${!state.toggles.enchant ? "disabled" : ""} class="w-28 px-2 py-1 rounded border border-[var(--border)] bg-[var(--background)] tabular-nums" /> /pp</td>
+              <td class="p-2.5 text-right font-bold tabular-nums">$${b.enchantAdmission.toLocaleString()}</td>
+            </tr>
+            <tr class="${!state.toggles.enchant ? "opacity-45" : ""}">
+              <td class="p-2.5 font-medium">${t("Enchant Santa Anita 停车", "Enchant Santa Anita Parking")}</td>
+              <td class="p-2.5"><span class="px-1.5 py-0.5 rounded badge-easy">${t("已核实 2026 参考价", "Verified 2026 Ref.")}</span></td>
+              <td class="p-2.5"><input type="number" min="0" step="5" data-cost="enchantParking" value="${c.enchantParking}" ${!state.toggles.enchant ? "disabled" : ""} class="w-28 px-2 py-1 rounded border border-[var(--border)] bg-[var(--background)] tabular-nums" /></td>
+              <td class="p-2.5 text-right font-bold tabular-nums">$${b.enchantParking.toLocaleString()}</td>
+            </tr>
+            <tr class="${!state.toggles.universal ? "opacity-45" : ""}">
+              <td class="p-2.5 font-medium">${t("Universal Studios 门票 (×2人)", "Universal Studios Admission (×2)")}</td>
+              <td class="p-2.5"><span class="px-1.5 py-0.5 rounded badge-mod">${t("12/26 高峰估算", "Peak Date Est.")}</span></td>
+              <td class="p-2.5"><input type="number" min="0" step="5" data-cost="universalTicketPerPerson" value="${c.universalTicketPerPerson}" ${!state.toggles.universal ? "disabled" : ""} class="w-28 px-2 py-1 rounded border border-[var(--border)] bg-[var(--background)] tabular-nums" /> /pp</td>
+              <td class="p-2.5 text-right font-bold tabular-nums">$${b.universalAdmission.toLocaleString()}</td>
+            </tr>
+            <tr class="${!state.toggles.universal ? "opacity-45" : ""}">
+              <td class="p-2.5 font-medium">${t("Universal Express Pass 加购 (×2人)", "Universal Express Pass Add-on (×2)")}</td>
+              <td class="p-2.5"><span class="px-1.5 py-0.5 rounded badge-mod">${state.toggles.expressPass ? t("已开启", "Enabled") : t("默认关闭 ($0)", "OFF ($0)")}</span></td>
+              <td class="p-2.5"><input type="number" min="0" step="10" data-cost="universalExpressPerPerson" value="${c.universalExpressPerPerson}" ${!(state.toggles.universal && state.toggles.expressPass) ? "disabled" : ""} class="w-28 px-2 py-1 rounded border border-[var(--border)] bg-[var(--background)] tabular-nums" /> /pp</td>
+              <td class="p-2.5 text-right font-bold tabular-nums">$${b.universalExpress.toLocaleString()}</td>
+            </tr>
+            <tr>
+              <td class="p-2.5 font-medium">${state.toggles.universal ? t("Universal Studios 日间停车 (General)", "Universal Studios General Parking") : t("Day 4 替代日停车 (Getty $25 + Griffith $10)", "Day 4 Alt Parking (Getty $25 + Griffith $10)")}</td>
+              <td class="p-2.5"><span class="px-1.5 py-0.5 rounded badge-easy">${t("已核实 2026 官方费率", "Verified 2026 Official")}</span></td>
+              <td class="p-2.5"><input type="number" min="0" step="5" data-cost="${state.toggles.universal ? "universalParking" : "altDayParking"}" value="${state.toggles.universal ? c.universalParking : c.altDayParking}" class="w-28 px-2 py-1 rounded border border-[var(--border)] bg-[var(--background)] tabular-nums" /></td>
+              <td class="p-2.5 text-right font-bold tabular-nums">$${b.day4Parking.toLocaleString()}</td>
+            </tr>
+            <tr>
+              <td class="p-2.5 font-medium">${t("其余景点/海滩/Valet 停车 (SM/Venice/K-Town/SB)", "Other Parking (SM, Sawtelle, Venice, K-Town, SB)")}</td>
+              <td class="p-2.5"><span class="px-1.5 py-0.5 rounded badge-mod">${t("综合估算", "Combined Est.")}</span></td>
+              <td class="p-2.5"><input type="number" min="0" step="5" data-cost="otherParking" value="${c.otherParking}" class="w-28 px-2 py-1 rounded border border-[var(--border)] bg-[var(--background)] tabular-nums" /></td>
+              <td class="p-2.5 text-right font-bold tabular-nums">$${b.otherParking.toLocaleString()}</td>
+            </tr>
+            <tr>
+              <td class="p-2.5 font-medium">${t("杂费与应急预备金", "Miscellaneous & Contingency")}</td>
+              <td class="p-2.5"><span class="px-1.5 py-0.5 rounded badge-mod">${t("规划估算", "Planning Est.")}</span></td>
+              <td class="p-2.5"><input type="number" min="0" step="10" data-cost="misc" value="${c.misc}" class="w-28 px-2 py-1 rounded border border-[var(--border)] bg-[var(--background)] tabular-nums" /></td>
+              <td class="p-2.5 text-right font-bold tabular-nums">$${b.misc.toLocaleString()}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  `;
+}
+
+/* -------------------- 6. BOOKING CHECKLIST TAB -------------------- */
+
+function renderChecklistTab() {
+  const statusOptions = [
+    { val: "not_booked", zh: "未预订", en: "Not Booked", cls: "badge-hard" },
+    { val: "need_confirm", zh: "待电话/官网核实", en: "Need to Confirm", cls: "badge-mod" },
+    { val: "booked", zh: "已预订/确认", en: "Booked / Confirmed", cls: "badge-easy" },
+    { val: "ticketed", zh: "已购票完成", en: "Ticket Purchased", cls: "badge-easy" }
+  ];
+
+  const doneCount = state.checklist.filter(i => i.status === "booked" || i.status === "ticketed").length;
+
+  return `
+    <section class="p-4 rounded-xl bg-[var(--card)] border border-[var(--border)] space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="text-base font-bold">${t("行前预订与圣诞核实清单", "Pre-Trip Booking & Holiday Verification Checklist")}</h2>
+          <p class="text-xs text-[var(--muted-foreground)] mt-0.5">${t("所有状态保存在本地，也可通过顶部“复制分享链接”或“导出离线 HTML”同步给同行人", "Statuses auto-save locally and transfer via Share Link or Export HTML")}</p>
+        </div>
+        <div class="text-xs font-bold tabular-nums px-3 py-1.5 rounded-lg bg-[var(--secondary)]">
+          ${doneCount} / ${state.checklist.length} ${t("已完成", "Completed")}
+        </div>
+      </div>
+
+      <div class="w-full h-2 rounded-full bg-[var(--secondary)] overflow-hidden">
+        <div class="h-full bg-[var(--primary)] transition-all" style="width:${Math.round((doneCount / Math.max(1, state.checklist.length)) * 100)}%"></div>
+      </div>
+
+      <div class="space-y-2 pt-1">
+        ${state.checklist.map(item => {
+          const stObj = statusOptions.find(o => o.val === item.status) || statusOptions[0];
+          const isDone = item.status === "booked" || item.status === "ticketed";
+          return `
+            <div class="p-3 rounded-xl border border-[var(--card-border)] bg-[var(--background)] flex flex-wrap items-center justify-between gap-3">
+              <div class="min-w-0 flex-1 space-y-1">
+                <div class="flex items-center gap-2 flex-wrap text-xs">
+                  <span class="px-2 py-0.5 rounded bg-[var(--secondary)] font-medium">${item.cat}</span>
+                  <span class="text-[var(--muted-foreground)]">${t("截止：", "Target:")} <strong>${item.deadline}</strong></span>
+                  ${item.priority === "high" ? `<span class="px-1.5 py-0.5 rounded badge-hard font-semibold">${t("高优先", "High Priority")}</span>` : ""}
+                </div>
+                <div class="text-xs sm:text-sm font-medium ${isDone ? "line-through text-[var(--muted-foreground)]" : ""}">${t(item.titleZh, item.titleEn)}</div>
+              </div>
+
+              <div class="flex items-center gap-2 shrink-0 flex-wrap">
+                ${item.url ? `<a href="${item.url}" target="_blank" rel="noopener noreferrer" class="text-xs text-[var(--link)] underline font-medium">${t("去预订 ↗", "Link ↗")}</a>` : ""}
+                <select data-chk-status="${item.id}" class="text-xs px-2.5 py-1.5 rounded-lg font-medium cursor-pointer ${stObj.cls}">
+                  ${statusOptions.map(opt => `<option value="${opt.val}" ${opt.val === item.status ? "selected" : ""}>${t(opt.zh, opt.en)}</option>`).join("")}
+                </select>
+              </div>
+            </div>
+          `;
+        }).join("")}
+      </div>
+
+      <!-- ADD CUSTOM TASK -->
+      <form id="add-task-form" class="pt-3 border-t border-[var(--card-border)] flex flex-wrap gap-2">
+        <input id="new-task-input" type="text" placeholder="${t("添加自定义待办（例如：买车用充电线、确认宠物政策）...", "Add custom checklist item...")}" class="flex-1 min-w-[220px] text-xs px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)]" />
+        <button type="submit" class="text-xs px-4 py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold cursor-pointer">${t("+ 添加待办", "+ Add Item")}</button>
+      </form>
+    </section>
+  `;
+}
+
+/* ============================================================================
+ * EVENT BINDING
+ * ========================================================================== */
+
+function bindTabEvents() {
+  // Jump to day from overview or map
+  document.querySelectorAll("[data-jump-day]").forEach(el => {
+    el.addEventListener("click", () => {
+      state.activeDay = el.dataset.jumpDay;
+      state.activeTab = "itinerary";
+      saveState();
+      renderAll();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+  });
+
+  // Overview quick stay dropdown
+  const ovStay = document.getElementById("overview-stay-select");
+  if (ovStay) {
+    ovStay.addEventListener("change", () => {
+      selectStay(ovStay.value);
+    });
+  }
+
+  // Trip toggles
+  document.querySelectorAll("input[data-toggle]").forEach(chk => {
+    chk.addEventListener("change", () => {
+      const k = chk.dataset.toggle;
+      state.toggles[k] = chk.checked;
+      if (k === "universal" && !chk.checked) state.toggles.expressPass = false;
+      saveState();
+      renderAll();
+    });
+  });
+
+  // Itinerary day filter
+  document.querySelectorAll("button[data-day-filter]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      state.activeDay = btn.dataset.dayFilter;
+      saveState();
+      renderAll();
+    });
+  });
+
+  // Traffic toggles
+  ["itin-traffic-toggle", "stays-traffic-toggle"].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) {
+      el.addEventListener("change", () => {
+        state.holidayTraffic = el.checked;
+        saveState();
+        renderAll();
+      });
+    }
+  });
+
+  // Expand / collapse all accordions
+  const expBtn = document.getElementById("btn-expand-all");
+  if (expBtn) {
+    expBtn.addEventListener("click", () => {
+      const allKeys = [];
+      buildDaysData().forEach(d => d.stops.forEach(s => {
+        allKeys.push(`${s.id}-park`, `${s.id}-res`, `${s.id}-note`);
+      }));
+      const anyClosed = allKeys.some(k => !state.openAccordions[k]);
+      allKeys.forEach(k => { state.openAccordions[k] = anyClosed; });
+      saveState();
+      renderAll();
+    });
+  }
+
+  // Individual accordions
+  document.querySelectorAll("button[data-acc]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const k = btn.dataset.acc;
+      state.openAccordions[k] = !state.openAccordions[k];
+      saveState();
+      renderAll();
+    });
+  });
+
+  // SGV restaurant picker
+  document.querySelectorAll("button[data-sgv-pick]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      state.selectedSgv = btn.dataset.sgvPick;
+      saveState();
+      renderAll();
+      showToast(t("已切换 Day 2 SGV 中餐方案与对应停车指南", "Updated Day 2 SGV restaurant & parking guide"));
+    });
+  });
+
+  // Map mode, day filter, pin click
+  document.querySelectorAll("button[data-map-mode]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      state.mapMode = btn.dataset.mapMode;
+      saveState();
+      renderAll();
+    });
+  });
+  document.querySelectorAll("button[data-map-day]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      state.mapDayFilter = btn.dataset.mapDay;
+      saveState();
+      renderAll();
+    });
+  });
+  document.querySelectorAll("[data-map-pin]").forEach(pin => {
+    pin.addEventListener("click", () => {
+      state.selectedMapPin = pin.dataset.mapPin;
+      saveState();
+      renderAll();
+    });
+  });
+
+  // Stay filters, select stay, view on map, save URL
+  document.querySelectorAll("button[data-stay-filter]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      state.stayFilter = btn.dataset.stayFilter;
+      saveState();
+      renderAll();
+    });
+  });
+  document.querySelectorAll("button[data-select-stay]").forEach(btn => {
+    btn.addEventListener("click", () => selectStay(btn.dataset.selectStay));
+  });
+  document.querySelectorAll("button[data-view-on-map]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      state.selectedMapPin = btn.dataset.viewOnMap;
+      state.mapMode = "la";
+      state.activeTab = "map";
+      saveState();
+      renderAll();
+    });
+  });
+  document.querySelectorAll("input[data-stay-url]").forEach(inp => {
+    inp.addEventListener("change", () => {
+      state.customStayUrls[inp.dataset.stayUrl] = inp.value.trim();
+      saveState();
+      renderAll();
+      showToast(t("已保存房源链接", "Saved listing link"));
+    });
+  });
+
+  // Cost inputs (smooth typing without detaching DOM element mid-keystroke)
+  document.querySelectorAll("input[data-cost]").forEach(inp => {
+    const applyCost = () => {
+      const key = inp.dataset.cost;
+      const val = Math.max(0, Number(inp.value) || 0);
+      if (key === "airbnb") {
+        state.costs.airbnb = val;
+        state.costs.airbnbManual = true;
+      } else {
+        state.costs[key] = val;
+      }
+      saveState();
+    };
+    inp.addEventListener("input", () => {
+      applyCost();
+      const b = computeBudget();
+      const rowSub = inp.closest("tr") && inp.closest("tr").querySelector("td:last-child");
+      if (rowSub) {
+        const key = inp.dataset.cost;
+        const mapVal = {
+          airbnb: b.accommodation,
+          fuel: b.fuel,
+          food: b.food,
+          enchantTicketPerPerson: b.enchantAdmission,
+          enchantParking: b.enchantParking,
+          universalTicketPerPerson: b.universalAdmission,
+          universalExpressPerPerson: b.universalExpress,
+          universalParking: b.day4Parking,
+          altDayParking: b.day4Parking,
+          otherParking: b.otherParking,
+          misc: b.misc
+        };
+        if (mapVal[key] !== undefined) rowSub.textContent = "$" + mapVal[key].toLocaleString();
+      }
+    });
+    inp.addEventListener("change", () => {
+      applyCost();
+      renderAll();
+    });
+  });
+
+  // Checklist status selects
+  document.querySelectorAll("select[data-chk-status]").forEach(sel => {
+    sel.addEventListener("change", () => {
+      const item = state.checklist.find(i => i.id === sel.dataset.chkStatus);
+      if (item) item.status = sel.value;
+      saveState();
+      renderAll();
+    });
+  });
+
+  // Add custom checklist item
+  const taskForm = document.getElementById("add-task-form");
+  if (taskForm) {
+    taskForm.addEventListener("submit", e => {
+      e.preventDefault();
+      const inp = document.getElementById("new-task-input");
+      const val = (inp.value || "").trim();
+      if (!val) return;
+      state.checklist.push({
+        id: "chk-custom-" + Date.now(),
+        cat: t("自定义 / Custom", "Custom"),
+        titleZh: val,
+        titleEn: val,
+        deadline: t("出发前", "Before Trip"),
+        priority: "medium",
+        status: "not_booked",
+        url: ""
+      });
+      saveState();
+      renderAll();
+      showToast(t("已添加自定义待办", "Added custom item"));
+    });
+  }
+}
+
+function selectStay(stayId) {
+  const s = STAYS.find(x => x.id === stayId);
+  if (!s) return;
+  state.activeStayId = s.id;
+  state.selectedMapPin = s.id;
+  state.costs.airbnb = s.price4Nights;
+  state.costs.airbnbManual = false;
+  saveState();
+  renderAll();
+  showToast(t(`已切换基地至 ${s.shortName} ($${s.price4Nights})，全站车程与预算已同步！`, `Active base set to ${s.shortName} ($${s.price4Nights}) — routes & budget synced!`));
+}
+
+/* ============================================================================
+ * GLOBAL HEADER ACTIONS (LANG, THEME, SHARE URL, EXPORT HTML, RESET)
+ * ========================================================================== */
+
+document.getElementById("btn-lang").addEventListener("click", () => {
+  state.lang = state.lang === "zh" ? "en" : "zh";
+  saveState();
+  renderAll();
+});
+
+document.getElementById("btn-theme").addEventListener("click", () => {
+  if (!window.__IS_STANDALONE__) return;
+  const next = document.documentElement.classList.contains("dark") ? "light" : "dark";
+  localStorage.setItem("la_xmas_2026_theme", next);
+  window.__applyStandaloneTheme(next);
+  renderChrome();
+});
+
+document.getElementById("btn-share").addEventListener("click", () => {
+  try {
+    const minimal = {
+      lang: state.lang,
+      activeStayId: state.activeStayId,
+      selectedSgv: state.selectedSgv,
+      toggles: state.toggles,
+      costs: state.costs,
+      checklist: state.checklist
+    };
+    const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(minimal))));
+    const baseUrl = window.location.href.split("#")[0];
+    const shareUrl = baseUrl + "#s=" + encoded;
+    if (window.location.protocol.startsWith("http")) {
+      window.history.replaceState(null, "", "#s=" + encoded);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(shareUrl).then(() => {
+        showToast(t("已复制带当前配置的分享链接！发给同行人即可同步查看", "Copied shareable URL with your current selections!"));
+      }).catch(() => {
+        prompt(t("请复制下方分享链接：", "Copy share link:"), shareUrl);
+      });
+    } else {
+      prompt(t("请复制下方分享链接：", "Copy share link:"), shareUrl);
+    }
+  } catch (e) {
+    showToast(t("复制失败，请使用“导出离线 HTML”分享", "Copy unavailable — use Export HTML instead"));
+  }
+});
+
+document.getElementById("btn-export").addEventListener("click", () => {
+  try {
+    const clone = document.documentElement.cloneNode(true);
+    const bakedScript = document.createElement("script");
+    bakedScript.textContent = "window.__BAKED_STATE__ = " + JSON.stringify(state).replace(/<\/script/gi, "<\\/script") + ";";
+    const head = clone.querySelector("head");
+    head.insertBefore(bakedScript, head.firstChild);
+    const html = "<!DOCTYPE html>\n" + clone.outerHTML;
+    const blob = new Blob([html], { type: "text/html;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "LA-Christmas-2026-Dashboard.html";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
+    showToast(t("已导出单文件离线 HTML 快照（含当前所有勾选与预算）！", "Exported standalone offline HTML snapshot with all current selections!"));
+  } catch (e) {
+    showToast(t("导出失败：" + e.message, "Export failed: " + e.message));
+  }
+});
+
+document.getElementById("btn-reset").addEventListener("click", () => {
+  state = structuredClone(DEFAULT_STATE);
+  saveState();
+  renderAll();
+  showToast(t("已恢复默认设置", "Restored defaults"));
+});
+
+// Initial render
+renderAll();
+</script>
+</body>
+</html>
