@@ -1,0 +1,71 @@
+{
+  "trip_name": "2026 Christmas LA & Santa Barbara Road Trip",
+  "dates": {
+    "start": "2026-12-23",
+    "end": "2026-12-27",
+    "nights": 4
+  },
+  "last_synced_at": "2026-12-10T13:35:00-08:00",
+  "deployments": {
+    "github_repo": "https://github.com/tonywyb/la-christmas-2026-trip",
+    "github_pages": "https://tonywyb.github.io/la-christmas-2026-trip/",
+    "netlify": "https://subtle-alfajores-eddad2.netlify.app/",
+    "netlify_site_subdomain": "subtle-alfajores-eddad2"
+  },
+  "processed_gmail_ids": [
+    "1a25974d79aa8c06",
+    "1a25976f6534496f",
+    "1a2597d02a595f09",
+    "1a2597d5f9f8a6fe",
+    "1a2599ad8cfb2d66",
+    "1a25a6e9bcade86f",
+    "1a25bcb44f9e9d3a",
+    "1a25bcb5d69fb660",
+    "1a25bcd2283e646a",
+    "1a25bcf3c79a8c8a",
+    "1a25bcf6654e038f",
+    "1a25bd083d9ea1cc",
+    "1a260fcafc658d4a",
+    "1a261c782109b4b2",
+    "1a261c80ed6d81da",
+    "1a261cca46616a50",
+    "1a261d6a3aa0970d"
+  ],
+  "confirmed_bookings": {
+    "accommodation": {
+      "status": "booked_and_paid_in_full",
+      "stay_id": "little-tokyo",
+      "property_name": "Chic & Cozy Home | Walk to Little Tokyo + Parking",
+      "listing_url": "https://www.airbnb.com/rooms/1285624909495929450",
+      "host": "Kye",
+      "address": "107 S Hewitt St, Los Angeles, CA 90012",
+      "host_support_office": "3213 Fowler St, Los Angeles, CA 90063",
+      "check_in": "2026-12-23T16:00:00-08:00",
+      "check_out": "2026-12-27T11:00:00-08:00",
+      "guests": {
+        "adults": 2,
+        "pets": 0,
+        "max_overnight_guests": 6
+      },
+      "pricing_usd": {
+        "nightly_rate": 298.50,
+        "nights": 4,
+        "subtotal": 1194.00,
+        "taxes": 151.38,
+        "total_paid": 1345.38
+      },
+      "cancellation_policy": {
+        "free_24h_until_local": "2026-12-11T13:06:34-08:00",
+        "partial_refund_before_local": "2026-12-16T16:00:00-08:00"
+      },
+      "pending_followup": "Detailed self check-in & underground garage access guide to be sent by Host Kye before Dec 23 arrival (private portal tokens redacted from public repo)."
+    }
+  },
+  "pending_bookings_to_watch": [
+    "chk-checkin-guide: Host Kye / Hostaway detailed check-in & garage instructions",
+    "chk-enchant: Dec 24 Enchant Christmas timed entry + Santa Anita Park parking ($25)",
+    "chk-ush: Dec 26 Universal Studios Hollywood tickets (or Getty Center timed entry)",
+    "chk-parks: Dec 25 Park's BBQ / Minitable Christmas dinner reservation",
+    "chk-duck: Dec 24 SGV lunch (Ji Rong Peking Duck / Tock Duck House / Lunasia)"
+  ]
+}

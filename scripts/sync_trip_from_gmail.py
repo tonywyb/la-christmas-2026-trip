@@ -1,0 +1,159 @@
+#!/usr/bin/env python3
+"""Scan Gmail for new 2026 LA & Santa Barbara Christmas trip updates (with PII redaction)
+and optionally deploy the root static site directly to Netlify via REST File-Digest API.
+
+Usage:
+  python3 scripts/sync_trip_from_gmail.py --check-gmail
+  python3 scripts/sync_trip_from_gmail.py --deploy-netlify
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import os
+import re
+import subprocess
+import sys
+import urllib.error
+import urllib.request
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+STATE_PATH = ROOT / "data" / "trip_sync_state.json"
+
+GMAIL_QUERY = (
+    '(from:airbnb.com OR from:hostaway.com OR "Little Tokyo" OR "107 S Hewitt" '
+    'OR "Enchant Christmas" OR "Universal Studios" OR "Park\'s BBQ" OR Minitable '
+    'OR "Duck House" OR Tock OR Lunasia OR "Ji Rong" OR "Santa Barbara") '
+    'after:2026/12/08'
+)
+
+REDACT_PATTERNS = [
+    (re.compile(r"https?://guest-portal\.hostaway\.com/\S+"), "[REDACTED_GUEST_PORTAL_URL]"),
+    (re.compile(r"https?://www\.airbnb\.com/l/\S+"), "[REDACTED_INVITE_URL]"),
+    (re.compile(r"https?://www\.airbnb\.com/receipt-on-demand\?\S+"), "[REDACTED_RECEIPT_URL]"),
+    (re.compile(r"\bHM[A-Z0-9]{8}\b"), "HM••••REDACTED"),
+    (re.compile(r"\bVisa\s+\d{4}\b", re.IGNORECASE), "Visa [REDACTED]"),
+]
+
+
+def load_state() -> dict:
+    return json.loads(STATE_PATH.read_text(encoding="utf-8"))
+
+
+def redact_text(text: str) -> str:
+    for pattern, repl in REDACT_PATTERNS:
+        text = pattern.sub(repl, text)
+    return text
+
+
+def check_gmail() -> int:
+    state = load_state()
+    known_ids = set(state.get("processed_gmail_ids", []))
+    cmd = ["gmail", "readonly", "search", GMAIL_QUERY, "--max", "25"]
+    proc = subprocess.run(cmd, capture_output=True, text=True, check=False)
+    if proc.returncode != 0:
+        print(f"gmail search failed: {proc.stderr.strip()}", file=sys.stderr)
+        return proc.returncode
+
+    rows = []
+    for line in (proc.stdout or "").splitlines():
+        stripped = line.strip()
+        if not stripped or stripped.startswith("ID ") or stripped.startswith("---"):
+            continue
+        parts = re.split(r"\s{2,}", stripped, maxsplit=3)
+        if parts and re.fullmatch(r"[0-9a-f]{16}", parts[0]):
+            rows.append({
+                "id": parts[0],
+                "from": parts[1] if len(parts) > 1 else "",
+                "subject": parts[2] if len(parts) > 2 else "",
+                "date": parts[3] if len(parts) > 3 else "",
+            })
+    unseen = [m for m in rows if m["id"] not in known_ids]
+    print(f"Checked Gmail ({len(rows)} matching messages, {len(unseen)} new since {state.get('last_synced_at')}).")
+    for msg in unseen:
+        print(f"  [NEW] {msg['id']} | {msg['date']} | {msg['from']} | {redact_text(msg['subject'])}")
+    return 0
+
+
+def netlify_request(method: str, url: str, token: str, body: bytes | None = None, content_type: str = "application/json") -> dict | list:
+    req = urllib.request.Request(url, data=body, method=method)
+    req.add_header("Authorization", f"Bearer {token}")
+    req.add_header("Content-Type", content_type)
+    with urllib.request.urlopen(req, timeout=30) as resp:
+        raw = resp.read().decode("utf-8")
+        return json.loads(raw) if raw else {}
+
+
+def deploy_netlify(site_subdomain: str | None = None) -> int:
+    token = os.environ.get("NETLIFY_AUTH_TOKEN", "").strip()
+    if not token:
+        print("NETLIFY_AUTH_TOKEN is not set. Save it via the credential card or link the GitHub repo in Netlify UI.", file=sys.stderr)
+        return 1
+
+    state = load_state()
+    target_sub = site_subdomain or state.get("deployments", {}).get("netlify_site_subdomain", "subtle-alfajores-eddad2")
+
+    sites = netlify_request("GET", "https://api.netlify.com/api/v1/sites?per_page=100", token)
+    site_id = None
+    for s in sites if isinstance(sites, list) else []:
+        if s.get("name") == target_sub or target_sub in str(s.get("default_domain", "")) or target_sub in str(s.get("ssl_url", "")):
+            site_id = s.get("id")
+            break
+    if not site_id:
+        print(f"Could not find Netlify site matching '{target_sub}' under this token.", file=sys.stderr)
+        return 1
+
+    files_to_publish = {
+        "/index.html": ROOT / "index.html",
+    }
+    digests = {}
+    raw_bytes = {}
+    for deploy_path, fs_path in files_to_publish.items():
+        content = fs_path.read_bytes()
+        raw_bytes[deploy_path] = content
+        digests[deploy_path] = hashlib.sha1(content).hexdigest()
+
+    deploy = netlify_request(
+        "POST",
+        f"https://api.netlify.com/api/v1/sites/{site_id}/deploys",
+        token,
+        body=json.dumps({"files": digests}).encode("utf-8"),
+    )
+    deploy_id = deploy["id"]
+    required = set(deploy.get("required", []))
+    for deploy_path, sha1_hex in digests.items():
+        if sha1_hex in required:
+            encoded_path = deploy_path.lstrip("/")
+            netlify_request(
+                "PUT",
+                f"https://api.netlify.com/api/v1/deploys/{deploy_id}/files/{encoded_path}",
+                token,
+                body=raw_bytes[deploy_path],
+                content_type="application/octet-stream",
+            )
+    print(f"Deployed to Netlify ({deploy.get('ssl_url') or deploy.get('url')}) — deploy_id={deploy_id}, state={deploy.get('state')}")
+    return 0
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="Sync LA Christmas 2026 Trip Dashboard from Gmail & deploy to Netlify")
+    parser.add_argument("--check-gmail", action="store_true", help="Check Gmail for new trip confirmation messages")
+    parser.add_argument("--deploy-netlify", action="store_true", help="Deploy index.html to subtle-alfajores-eddad2.netlify.app via NETLIFY_AUTH_TOKEN")
+    parser.add_argument("--site", default=None, help="Override Netlify site subdomain")
+    args = parser.parse_args()
+
+    rc = 0
+    if args.check_gmail:
+        rc = check_gmail() or rc
+    if args.deploy_netlify:
+        rc = deploy_netlify(args.site) or rc
+    if not args.check_gmail and not args.deploy_netlify:
+        parser.print_help()
+    return rc
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

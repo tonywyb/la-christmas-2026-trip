@@ -126,6 +126,7 @@
           <div class="flex items-center gap-2 flex-wrap">
             <h1 class="text-base sm:text-lg font-bold tracking-tight truncate" id="app-title">2026 圣诞节 LA &amp; Santa Barbara 自驾游仪表盘</h1>
             <span class="text-xs px-2 py-0.5 rounded-full font-medium badge-easy">Dec 23–27, 2026</span>
+            <span id="sync-badge" class="text-xs px-2 py-0.5 rounded-full font-medium badge-info">✓ Gmail 已同步 · 12/10 住宿已锁定</span>
           </div>
           <p class="text-xs text-[var(--muted-foreground)] mt-0.5 truncate" id="app-subtitle">
             湾区出发 · 去程 I-5 直达 LA · 返程 US-101 沿海玩 Santa Barbara · 2人 / 5天4晚
@@ -163,61 +164,87 @@
 
 <script>
 /* ============================================================================
- * DATA MODEL — VERIFIED 2026 DETAILS + USER AIRBNB WISHLIST CANDIDATES
+ * DATA MODEL — VERIFIED 2026 DETAILS + CONFIRMED GMAIL BOOKING SYNC
  * ========================================================================== */
 
 const AIRBNB_WISHLIST_URL = "https://www.airbnb.com/wishlists/invite/7164ca25-59e5-45d5-9aed-525291a74f17?s=67&unique_share_id=7b637b62-01ba-4768-83f9-ba45b606d2ba";
+
+const TRIP_SYNC_META = {
+  lastSyncedDate: "2026-12-10",
+  stayConfirmed: true,
+  stayId: "little-tokyo",
+  address: "107 S Hewitt St, Los Angeles, CA 90012",
+  supportOffice: "3213 Fowler St, Los Angeles, CA 90063",
+  checkInZh: "12/23 (周三) 4:00 PM 后",
+  checkInEn: "Wed, Dec 23 · After 4:00 PM",
+  checkOutZh: "12/27 (周日) 11:00 AM 前",
+  checkOutEn: "Sun, Dec 27 · By 11:00 AM",
+  guestsZh: "2位成人 · 0宠物",
+  guestsEn: "2 adults · 0 pets",
+  nightlySubtotal: 1194.00,
+  taxes: 151.38,
+  totalPaid: 1345.38,
+  listingUrl: "https://www.airbnb.com/rooms/1285624909495929450"
+};
 
 const STAYS = [
   {
     id: "little-tokyo",
     rank: 1,
     recommended: true,
+    booked: true,
+    paidInFull: true,
+    listingUrl: "https://www.airbnb.com/rooms/1285624909495929450",
+    address: "107 S Hewitt St, Los Angeles, CA 90012",
     name: "Chic & Cozy Home | Walk to Little Tokyo + Parking",
     shortName: "Little Tokyo (DTLA)",
-    zhArea: "DTLA 小东京",
-    enArea: "Little Tokyo, DTLA",
+    zhArea: "DTLA 小东京 · 107 S Hewitt St",
+    enArea: "107 S Hewitt St, Little Tokyo / Arts District, LA",
     host: "Kye · Superhost (3 yrs) · Guest Favorite",
-    price4Nights: 1070,
-    origPrice: 1232,
+    price4Nights: 1345.38,
+    origPrice: 1345.38,
+    priceBreakdownZh: "$298.50 × 4晚 = $1,194.00 + 税费 $151.38（已全额支付）",
+    priceBreakdownEn: "$298.50 × 4 nights = $1,194.00 + $151.38 tax (Paid in Full)",
+    checkInOutZh: "入住 12/23 4:00 PM 后 · 退房 12/27 11:00 AM 前（2成人 · 0宠物）",
+    checkInOutEn: "Check-in Dec 23 after 4:00 PM · Check-out Dec 27 by 11:00 AM (2 adults · 0 pets)",
     rating: 4.91,
     reviews: 45,
     bedsBaths: "2BR / 2BA (1 King + 1 Queen + Airbed)",
     maxGuests: 6,
     wifi: "1000 Mbps",
     parkingType: "Free Underground Gated Reserved Parking",
-    parkingZh: "免费地下门禁专属车位（DTLA 极稀缺）",
-    parkingEn: "Free reserved gated underground garage (rare in DTLA)",
-    cancelZh: "结账页确认退改截止日（列表未显示免费取消日期）",
-    cancelEn: "Confirm exact free-cancellation cutoff at checkout",
-    freeCancelKnown: false,
+    parkingZh: "免费地下门禁专属车位（房东 Kye 将于入住前发送详细车库与门禁指南）",
+    parkingEn: "Free reserved gated underground garage (Host Kye sends detailed access guide prior to check-in)",
+    cancelZh: "已预订并全额付款 ($1,345.38) · 24h免费取消至 12/11 1:06 PM；12/16 4:00 PM 前取消可获部分退款",
+    cancelEn: "Booked & Paid in Full ($1,345.38) · 24h free cancel until Dec 11 1:06 PM; partial refund before Dec 16, 4:00 PM",
+    freeCancelKnown: true,
     gatedGarage: true,
-    lat: 34.0505,
-    lng: -118.2398,
+    lat: 34.0475,
+    lng: -118.2341,
     prosZh: [
+      "✅ 已于 12/10 确认预订并全额付款 ($1,345.38 含税)，公寓位于 107 S Hewitt St (Arts District / 小东京核心交界)",
       "东西中轴线黄金位置：去东边 SGV/Pasadena 仅 15–20 分钟，去西边海滩和环球影城最均衡",
-      "4.91★ Guest Favorite + Superhost，1000 Mbps 高速 Wi-Fi、屋顶露台烧烤/火炉、24小时健身房",
-      "步行即达小东京拉面/居酒屋与 Arts District，Day 1 抵达当晚无需再开车找车位",
-      "Day 5 返程直接衔接 US-101 North 往 Santa Barbara，最顺路"
+      "4.91★ Guest Favorite + Superhost，1000 Mbps 高速 Wi-Fi、屋顶露台烧烤/火炉、24小时健身房，房东管理办公室仅数分钟车程 (3213 Fowler St)",
+      "步行即达小东京拉面/居酒屋与 Arts District，Day 1 抵达当晚无需再开车找车位；Day 5 直接衔接 US-101 N 往 Santa Barbara"
     ],
     prosEn: [
+      "✅ Confirmed & Paid in Full on Dec 10 ($1,345.38 incl. tax) at 107 S Hewitt St (Little Tokyo / Arts District)",
       "Central east-west axis: 15–20 min to SGV/Pasadena and balanced access to Westside & Universal",
-      "4.91★ Guest Favorite Superhost, 1000 Mbps Wi-Fi, rooftop deck w/ fire pits, 24h gym, hot tub",
-      "Walkable to Little Tokyo ramen/izakaya & Arts District on Day 1 arrival night (zero re-parking)",
-      "Direct access onto US-101 North for Day 5 Santa Barbara return"
+      "4.91★ Guest Favorite Superhost, 1000 Mbps Wi-Fi, rooftop deck w/ fire pits, 24h gym; local host support office nearby (3213 Fowler St)",
+      "Walkable to Little Tokyo ramen/izakaya & Arts District on Day 1 arrival night; direct onto US-101 N for Day 5 Santa Barbara return"
     ],
     caveatsZh: [
-      "下单前务必在 Airbnb 结账页核实免费取消截止日期",
-      "屋顶露台、健身房和按摩浴缸为公寓公共设施",
-      "严格要求如实申报入住人数，禁止未登记访客"
+      "退改节点：24h免费取消窗口至 12/11 1:06 PM；12/16 4:00 PM 前取消可部分退款",
+      "出发前留意查收房东 Kye 发送的详细自助入住与地下车库门禁指南",
+      "房屋守则：已登记 2 位成人、0 宠物（允许宠物但人数/宠物变动须提前告知房东）；禁烟；外部配有安防摄像头"
     ],
     caveatsEn: [
-      "Verify free-cancellation deadline on checkout screen before confirming",
-      "Rooftop deck, gym, and hot tub are communal building amenities",
-      "Strict policy on registered guests only (no undisclosed visitors)"
+      "Cancellation cutoffs: 24h free cancel until Dec 11 1:06 PM; partial refund before Dec 16, 4:00 PM",
+      "Watch for Host Kye's detailed check-in & underground parking guide prior to Dec 23 arrival",
+      "House rules: confirmed for 2 adults & 0 pets (notify host if guest/pet count changes); no smoking; exterior security cameras"
     ],
-    day1EveningZh: "入住后步行 3–5 分钟逛小东京 (Little Tokyo) 吃 Marugame Monzo 手打乌冬或 Daikokuya 拉面，轻松散步调整状态。",
-    day1EveningEn: "Walk 3–5 min into Little Tokyo for Marugame Monzo udon or Daikokuya ramen — zero extra driving or parking stress.",
+    day1EveningZh: "4:00 PM 后可自助入住 107 S Hewitt St，停妥地下车库后步行 3–5 分钟逛小东京 (Little Tokyo) 或 Arts District 吃 Marugame Monzo 手打乌冬 / Daikokuya 拉面。",
+    day1EveningEn: "Check in after 4:00 PM at 107 S Hewitt St, park in the gated garage, and walk 3–5 min into Little Tokyo or Arts District for Marugame Monzo udon or Daikokuya ramen.",
     drives: {
       sgv: { mi: "8–11 mi", min: [15, 22] },
       pasadena: { mi: "10 mi", min: [14, 20] },
@@ -237,6 +264,7 @@ const STAYS = [
     id: "alhambra",
     rank: 2,
     recommended: false,
+    listingUrl: "https://www.airbnb.com/rooms/1452716884827076193",
     name: "Alhambra 2-bedroom 3-bathroom apartment",
     shortName: "Alhambra (SGV)",
     zhArea: "Alhambra (圣盖博谷核心)",
@@ -252,8 +280,8 @@ const STAYS = [
     parkingType: "Free Parking on Premises",
     parkingZh: "免费场内停车位 + 共享庭院按摩浴缸",
     parkingEn: "Free on-premises parking + shared patio hot tub",
-    cancelZh: "12月22日前免费取消（今日 $0）",
-    cancelEn: "Free cancellation before Dec 22 ($0 today)",
+    cancelZh: "12/09 预订请求因房东 24h 未响应已自动取消（已改订 Little Tokyo）",
+    cancelEn: "Dec 9 request auto-canceled after host didn't respond in 24h (booked Little Tokyo instead)",
     freeCancelKnown: true,
     gatedGarage: false,
     lat: 34.0953,
@@ -269,14 +297,14 @@ const STAYS = [
       "Only 15–22 min to Santa Anita Park (Enchant Christmas)"
     ],
     caveatsZh: [
+      "【Gmail 状态更新】12/09 提交申请后房东 Yan 未在 24 小时内响应，请求已失效自动取消，现已正式锁定首选 Little Tokyo",
       "评分 4.56★ 且仅 9 条评价，稳定性不如 Little Tokyo Superhost",
-      "仅比 Little Tokyo 便宜 $78，但 Day 3 去 Santa Monica / Venice 单程多开 15–20 分钟",
-      "Day 5 返程需向西穿过 DTLA 上 US-101 N（额外 +12 分钟）"
+      "Day 3 去 Santa Monica / Venice 单程多开 15–20 分钟；Day 5 返程需向西穿过 DTLA 上 US-101 N（+12 分钟）"
     ],
     caveatsEn: [
+      "[Gmail Update] Dec 9 request expired unanswered by host Yan on Dec 10; #1 Little Tokyo is now confirmed & paid",
       "Lower rating (4.56★) with only 9 reviews compared to Little Tokyo's 4.91★ Superhost",
-      "Only $78 cheaper than Little Tokyo while adding 30–40 min round-trip on Westside Day 3",
-      "Day 5 departure crosses DTLA west to reach US-101 N (+12 min)"
+      "Adds 30–40 min round-trip on Westside Day 3 and +12 min crossing DTLA on Day 5"
     ],
     day1EveningZh: "入住后 5 分钟内抵达 Alhambra W Main St（Lunasia / 各类中餐奶茶），或驾车 15 分钟去 Glendale The Americana at Brand 看百英尺圣诞树。",
     day1EveningEn: "5 min from Alhambra W Main St dining & boba, or 15 min drive to Glendale's The Americana at Brand holiday tree.",
@@ -314,18 +342,18 @@ const STAYS = [
     parkingType: "Free Driveway (2 spaces · Host Turo access)",
     parkingZh: "车道 2 车位（注意：房东车库停有 Turo 租车需偶尔进出挪车）",
     parkingEn: "2 driveway spaces (Host occasionally accesses garage for Turo rental car)",
-    cancelZh: "12月18日前免费取消（今日 $0）",
-    cancelEn: "Free cancellation before Dec 18 ($0 today)",
+    cancelZh: "12月18日前免费取消（历史对比候选）",
+    cancelEn: "Free cancellation before Dec 18 (Historical candidate)",
     freeCancelKnown: true,
     gatedGarage: false,
     lat: 34.0068,
     lng: -118.2485,
     prosZh: [
-      "12月18日前免费取消，价格比 Little Tokyo 便宜 $131，72 条评价 4.79★",
+      "12月18日前免费取消，72 条评价 4.79★",
       "带围栏庭院、258 Mbps Wi-Fi、65 寸 4K 电视含 Disney+/Hulu/Max"
     ],
     prosEn: [
-      "Free cancellation until Dec 18, $131 less than Little Tokyo, 4.79★ across 72 reviews",
+      "Free cancellation until Dec 18, 4.79★ across 72 reviews",
       "Fenced yard, 258 Mbps Wi-Fi, 65\" 4K TV with Disney+/Hulu/Max"
     ],
     caveatsZh: [
@@ -359,6 +387,7 @@ const STAYS = [
     id: "el-monte",
     rank: 4,
     recommended: false,
+    listingUrl: "https://www.airbnb.com/rooms/1335251672786547527",
     name: "#7B Brand New House 2b2b w/ Yard",
     shortName: "El Monte",
     zhArea: "El Monte (东谷)",
@@ -366,7 +395,7 @@ const STAYS = [
     host: "Wayne (9 yrs hosting)",
     price4Nights: 761,
     origPrice: 761,
-    rating: 4.66,
+    rating: 4.67,
     reviews: 41,
     bedsBaths: "2BR / 2BA (3 beds · 全新家具)",
     maxGuests: 4,
@@ -374,18 +403,18 @@ const STAYS = [
     parkingType: "Free Parking on Premises",
     parkingZh: "免费院内停车 + 独立主屋（同院另有 ADU 租客，出入口完全独立）",
     parkingEn: "Free on-premises parking; standalone main house (separate ADU tenant on lot)",
-    cancelZh: "结账页确认退改条款",
-    cancelEn: "Confirm cancellation policy at checkout",
+    cancelZh: "结账页确认退改条款（历史对比候选）",
+    cancelEn: "Confirm cancellation policy at checkout (Historical candidate)",
     freeCancelKnown: false,
     gatedGarage: false,
     lat: 34.0686,
     lng: -118.0276,
     prosZh: [
-      "预算最省：4 晚仅 $761（比 Little Tokyo 省 $309），全新家具与独立主屋",
+      "预算最低候选：4 晚报价 $761，全新家具与独立主屋",
       "距 Santa Anita Park (Enchant) 仅 7 英里 (12–18 分钟)，距 Rosemead 中餐极近"
     ],
     prosEn: [
-      "Lowest budget: $761 for 4 nights ($309 less than Little Tokyo), brand-new furnishings",
+      "Lowest-cost candidate: $761 listing quote for 4 nights, brand-new furnishings",
       "Closest to Santa Anita Park Enchant (7 mi / 12–18 min) and Rosemead Chinese food"
     ],
     caveatsZh: [
@@ -595,7 +624,8 @@ const MAP_PLACES = {
 };
 
 const DEFAULT_CHECKLIST = [
-  { id: "chk-airbnb", cat: "住宿 / Stay", titleZh: "确认并预订 4 晚 Airbnb (推荐 Little Tokyo $1,070)，核对退改截止日期", titleEn: "Book 4-night Airbnb (Top pick: Little Tokyo $1,070) & verify cancellation cutoff", deadline: "尽快 / ASAP", priority: "high", status: "not_booked", url: AIRBNB_WISHLIST_URL },
+  { id: "chk-airbnb", cat: "住宿 / Stay", titleZh: "已预订并全额支付 4 晚 Airbnb：Little Tokyo (107 S Hewitt St) · $1,345.38 含税 (入住 12/23 4PM后 · 退房 12/27 11AM前)", titleEn: "Booked & Paid 4-night Airbnb: Little Tokyo (107 S Hewitt St) · $1,345.38 incl. tax (Check-in Dec 23 4PM · Out Dec 27 11AM)", deadline: "已完成 (12/10) · 12/16 4PM部分退改截止", priority: "high", status: "booked", url: "https://www.airbnb.com/rooms/1285624909495929450" },
+  { id: "chk-checkin-guide", cat: "入住指南 / Check-In", titleZh: "出发前查收房东 Kye 发送的 107 S Hewitt St 详细自助入住指南与地下车库门禁说明", titleEn: "Receive Host Kye's detailed self check-in & underground garage access guide for 107 S Hewitt St", deadline: "12/21–12/22", priority: "high", status: "need_confirm", url: "https://www.airbnb.com/trips/v1" },
   { id: "chk-enchant", cat: "圣诞活动 / Holiday", titleZh: "预订 12/24 Enchant Christmas 定时入场票 + Santa Anita Park 预付停车票 ($25)", titleEn: "Book Dec 24 Enchant Christmas timed entry + Santa Anita parking add-on ($25)", deadline: "提前 2 周 / 2 wks prior", priority: "high", status: "not_booked", url: "https://www.enchantchristmas.com/los-angeles/" },
   { id: "chk-ush", cat: "主题公园 / Theme Park", titleZh: "预订 12/26 Universal Studios Hollywood 门票 (或关闭环球后预约 Getty Center 免费时段)", titleEn: "Buy Dec 26 Universal Studios tickets (or book free Getty Center timed entry if toggled off)", deadline: "提前 1–2 周 / 1–2 wks prior", priority: "high", status: "not_booked", url: "https://store.universalstudioshollywood.com/" },
   { id: "chk-parks", cat: "圣诞节餐饮 / Dec 25", titleZh: "预订 12/25 圣诞节晚餐：Park's BBQ (Minitable/电话确认圣诞营业时间)", titleEn: "Reserve Dec 25 Christmas dinner at Park's BBQ (confirm 2026 Christmas Day hours)", deadline: "提前 1–2 周 / 1–2 wks prior", priority: "high", status: "not_booked", url: "https://parksbbq.com/" },
@@ -608,6 +638,8 @@ const DEFAULT_CHECKLIST = [
 /* ============================================================================
  * STATE MANAGEMENT (localStorage + URL Hash + Export Snapshot)
  * ========================================================================== */
+
+const STORAGE_KEY = "la_xmas_2026_state_v3";
 
 const DEFAULT_STATE = {
   lang: "zh",
@@ -629,7 +661,7 @@ const DEFAULT_STATE = {
     expressPass: false
   },
   costs: {
-    airbnb: 1070,
+    airbnb: 1345.38,
     airbnbManual: false,
     fuel: 150,
     food: 550,
@@ -642,7 +674,11 @@ const DEFAULT_STATE = {
     otherParking: 55,
     misc: 120
   },
-  customStayUrls: {},
+  customStayUrls: {
+    "little-tokyo": "https://www.airbnb.com/rooms/1285624909495929450",
+    "alhambra": "https://www.airbnb.com/rooms/1452716884827076193",
+    "el-monte": "https://www.airbnb.com/rooms/1335251672786547527"
+  },
   customStayNotes: {},
   checklist: DEFAULT_CHECKLIST,
   openAccordions: {}
@@ -662,11 +698,33 @@ function loadInitialState() {
       return mergeDeep(structuredClone(DEFAULT_STATE), parsed);
     }
   } catch (e) { /* ignore malformed hash */ }
-  // 3. Check localStorage
+  // 3. Check v3 localStorage (with seamless migration from v2 so Gmail-synced bookings always appear)
   try {
-    const saved = localStorage.getItem("la_xmas_2026_state_v2");
-    if (saved) {
-      return mergeDeep(structuredClone(DEFAULT_STATE), JSON.parse(saved));
+    const savedV3 = localStorage.getItem(STORAGE_KEY);
+    if (savedV3) {
+      return mergeDeep(structuredClone(DEFAULT_STATE), JSON.parse(savedV3));
+    }
+    const savedV2 = localStorage.getItem("la_xmas_2026_state_v2");
+    if (savedV2) {
+      const old = JSON.parse(savedV2);
+      const migrated = structuredClone(DEFAULT_STATE);
+      if (old.lang) migrated.lang = old.lang;
+      if (old.selectedSgv) migrated.selectedSgv = old.selectedSgv;
+      if (typeof old.holidayTraffic === "boolean") migrated.holidayTraffic = old.holidayTraffic;
+      if (old.toggles) mergeDeep(migrated.toggles, old.toggles);
+      if (Array.isArray(old.checklist)) {
+        const statusById = Object.fromEntries(old.checklist.map(i => [i.id, i.status]));
+        migrated.checklist = migrated.checklist.map(item => {
+          if (item.id === "chk-airbnb") return item; // Always reflect confirmed Gmail booking
+          if (statusById[item.id] && statusById[item.id] !== "not_booked") {
+            return { ...item, status: statusById[item.id] };
+          }
+          return item;
+        });
+        old.checklist.filter(i => String(i.id || "").startsWith("chk-custom-")).forEach(c => migrated.checklist.push(c));
+      }
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(migrated));
+      return migrated;
     }
   } catch (e) { /* ignore storage restrictions */ }
   return structuredClone(DEFAULT_STATE);
@@ -690,12 +748,18 @@ let state = loadInitialState();
 
 function saveState() {
   try {
-    localStorage.setItem("la_xmas_2026_state_v2", JSON.stringify(state));
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
   } catch (e) { /* ignore */ }
 }
 
 function getActiveStay() {
   return STAYS.find(s => s.id === state.activeStayId) || STAYS[0];
+}
+
+function formatUsd(n) {
+  const num = Number(n || 0);
+  const isWhole = Math.abs(num - Math.round(num)) < 0.005;
+  return num.toLocaleString("en-US", isWhole ? { maximumFractionDigits: 0 } : { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 }
 
 function formatDrive(stay, destKey) {
@@ -711,7 +775,7 @@ function computeBudget() {
   const c = state.costs;
   const t = state.toggles;
   const stay = getActiveStay();
-  const accommodation = c.airbnbManual ? Number(c.airbnb || 0) : stay.price4Nights;
+  const accommodation = Number((c.airbnbManual ? Number(c.airbnb || 0) : stay.price4Nights).toFixed(2));
   const fuel = Number(c.fuel || 0);
   const food = Number(c.food || 0);
   const enchantAdmission = t.enchant ? Number(c.enchantTicketPerPerson || 0) * 2 : 0;
@@ -725,11 +789,14 @@ function computeBudget() {
   const attractionsTotal = enchantAdmission + universalAdmission + universalExpress;
   const parkingTotal = enchantParking + day4Parking + otherParking;
   const foodFuelTotal = food + fuel;
-  const total = accommodation + attractionsTotal + parkingTotal + foodFuelTotal + misc;
+  const total = Number((accommodation + attractionsTotal + parkingTotal + foodFuelTotal + misc).toFixed(2));
+  const paidSoFar = stay.paidInFull ? accommodation : 0;
+  const remainingEst = Number(Math.max(0, total - paidSoFar).toFixed(2));
 
-  // Scenarios
+  // Scenarios (when stay is already paid in full, lean scenario keeps locked stay cost)
+  const baseStayForLean = stay.paidInFull ? accommodation : Math.min(accommodation, 761);
   const minScenario = Math.round(
-    Math.min(accommodation, 761) +
+    baseStayForLean +
     fuel * 0.9 +
     food * 0.8 +
     (t.enchant ? 29 * 2 + 25 : 0) +
@@ -760,7 +827,9 @@ function computeBudget() {
     parkingTotal,
     foodFuelTotal,
     total,
-    perPerson: Math.round(total / 2),
+    paidSoFar,
+    remainingEst,
+    perPerson: Number((total / 2).toFixed(2)),
     minScenario,
     highScenario
   };
@@ -784,6 +853,7 @@ function t(zh, en) {
 
 function buildDaysData() {
   const stay = getActiveStay();
+  const stayMapQuery = stay.address || (stay.enArea + ", CA");
   const sgv = SGV_RESTAURANTS[state.selectedSgv] || SGV_RESTAURANTS.jirong;
   const holidayAdd = state.holidayTraffic ? " (+假日缓冲)" : "";
 
@@ -796,7 +866,7 @@ function buildDaysData() {
     tagEn: "Direct Outbound · ~350 mi",
     weatherZh: "LA 夜间 46–54°F · 晴朗偏凉",
     weatherEn: "LA Eve 46–54°F · Clear & crisp",
-    routeMapUrl: `https://www.google.com/maps/dir/San+Jose,+CA/Kettleman+City,+CA/${encodeURIComponent(stay.enArea + ", CA")}`,
+    routeMapUrl: `https://www.google.com/maps/dir/San+Jose,+CA/Kettleman+City,+CA/${encodeURIComponent(stayMapQuery)}`,
     stops: [
       {
         id: "d1-drive",
@@ -838,36 +908,43 @@ function buildDaysData() {
       {
         id: "d1-checkin",
         time: "18:30–21:00",
-        title: t(`入住当前基地：${stay.shortName} & 就近晚餐`, `Check-In Active Base: ${stay.shortName} & Local Dinner`),
+        title: stay.booked
+          ? t(`入住已确认公寓：${stay.shortName} (107 S Hewitt St) & 小东京晚餐`, `Check-In Confirmed Stay: ${stay.shortName} (107 S Hewitt St) & Local Dinner`)
+          : t(`入住当前基地：${stay.shortName} & 就近晚餐`, `Check-In Active Base: ${stay.shortName} & Local Dinner`),
         area: stay.zhArea,
-        duration: "Evening",
-        driveFromPrev: t("直接抵达房源车库/车道", "Direct arrival at Airbnb"),
-        estCost: t(`住宿 4 晚 $${stay.price4Nights} · 晚餐约 $60–$80`, `4-night stay $${stay.price4Nights} · Dinner ~$60–$80`),
-        mapUrl: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(stay.enArea + ", California")}`,
+        duration: "Evening (Check-in ≥ 4:00 PM)",
+        driveFromPrev: stay.address ? t(`直接导航至 ${stay.address}`, `Direct arrival at ${stay.address}`) : t("直接抵达房源车库/车道", "Direct arrival at Airbnb"),
+        estCost: stay.paidInFull
+          ? t(`住宿 4 晚 $${formatUsd(stay.price4Nights)} (已全额付清) · 晚餐约 $60–$80`, `4-night stay $${formatUsd(stay.price4Nights)} (Paid in Full) · Dinner ~$60–$80`)
+          : t(`住宿 4 晚 $${formatUsd(stay.price4Nights)} · 晚餐约 $60–$80`, `4-night stay $${formatUsd(stay.price4Nights)} · Dinner ~$60–$80`),
+        mapUrl: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(stayMapQuery)}`,
         parking: {
-          avail: "Dedicated (房源自带)",
-          lot: stay.name,
+          avail: "Dedicated (房源自带专属车位)",
+          lot: stay.address ? `${stay.name} · ${stay.address}` : stay.name,
           type: stay.parkingType,
-          cost: "$0 (包含在房费内)",
-          walk: "0–2 min",
-          hours: "24/7 入住期间专用",
-          advance: "入住前通过 Airbnb App 获取车库门禁/遥控或车道停放指引",
+          cost: "$0 (已包含在房费内)",
+          walk: "0–2 min (地下车库电梯直达)",
+          hours: "24/7 入住期间专用 (12/23 4:00 PM – 12/27 11:00 AM)",
+          advance: stay.booked ? "房东 Kye 已确认将于入住前发送详细自助入住与地下车库门禁指南" : "入住前通过 Airbnb App 获取车库门禁/遥控或车道停放指引",
           diff: stay.id === "central-alameda" ? "Moderate" : "Easy",
           tip: t(stay.parkingZh, stay.parkingEn),
-          parkMap: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(stay.enArea + ", CA")}`
+          parkMap: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(stayMapQuery)}`
         },
         reservation: {
           required: "Yes (Airbnb 必须提前预订)",
           recommended: "Yes",
           ticket: "No",
-          timed: "Self Check-in (通常 3:00–4:00 PM 后)",
-          deadline: "越早越好（圣诞黄金周 2B2B 房源紧俏）",
-          price: `$${stay.price4Nights} / 4 晚 (Airbnb 实时页面报价)`,
-          url: state.customStayUrls[stay.id] || AIRBNB_WISHLIST_URL,
-          status: "Not Checked — 请在 Airbnb 确认下单"
+          timed: stay.booked ? "12/23 4:00 PM 后自助入住 · 12/27 11:00 AM 前退房" : "Self Check-in (通常 3:00–4:00 PM 后)",
+          deadline: stay.booked ? "已于 12/10 确认并全额支付（12/16 4:00 PM 前取消可部分退款）" : "越早越好（圣诞黄金周 2B2B 房源紧俏）",
+          price: stay.priceBreakdownZh ? t(stay.priceBreakdownZh, stay.priceBreakdownEn) : `$${formatUsd(stay.price4Nights)} / 4 晚`,
+          url: state.customStayUrls[stay.id] || stay.listingUrl || AIRBNB_WISHLIST_URL,
+          status: stay.booked ? "✅ 已确认并全额付款 ($1,345.38 · 2位成人, 0宠物 · 房东 Kye 已确认)" : "Not Checked — 请在 Airbnb 确认下单"
         },
         notes: [
           t(stay.day1EveningZh, stay.day1EveningEn),
+          ...(stay.booked ? [
+            t("房东 Kye 消息确认：公寓地址为 107 S Hewitt St, Los Angeles, CA 90012（房东本地支持办公室位于数分钟外的 3213 Fowler St, LA 90063）；详细门禁与入住指南将在入住前发送。", "Host Kye confirmed rental address 107 S Hewitt St, Los Angeles, CA 90012 (local support office nearby at 3213 Fowler St, LA 90063); detailed check-in guide arrives before Dec 23.")
+          ] : []),
           "抵达当晚切忌贪多赶景点；早点安顿行李、去超市买好次日早餐与车用饮用水，保证后续三天精力。",
           t(`退改提示：${stay.cancelZh}`, `Cancellation note: ${stay.cancelEn}`)
         ]
@@ -979,7 +1056,7 @@ function buildDaysData() {
     tagEn: "Eastside Loop · Zero Backtracking",
     weatherZh: "64–72°F / 晚 47°F · 4:48 PM 日落",
     weatherEn: "64–72°F / Eve 47°F · Sunset 4:48 PM",
-    routeMapUrl: `https://www.google.com/maps/dir/${encodeURIComponent(stay.enArea + ", CA")}/${encodeURIComponent(sgv.address)}/Old+Pasadena,+CA/Santa+Anita+Park,+Arcadia,+CA`,
+    routeMapUrl: `https://www.google.com/maps/dir/${encodeURIComponent(stayMapQuery)}/${encodeURIComponent(sgv.address)}/Old+Pasadena,+CA/Santa+Anita+Park,+Arcadia,+CA`,
     stops: day2Stops
   };
 
@@ -1149,7 +1226,7 @@ function buildDaysData() {
     tagEn: "Westside Loop · Verify Dec 25 Hours",
     weatherZh: "62–70°F / 海风偏凉 · 建议叠穿",
     weatherEn: "62–70°F / Coastal breeze · Dress in layers",
-    routeMapUrl: `https://www.google.com/maps/dir/${encodeURIComponent(stay.enArea + ", CA")}/Santa+Monica+Pier,+CA/2057+Sawtelle+Blvd,+Los+Angeles,+CA/Venice+Beach,+CA/955+S+Vermont+Ave,+Los+Angeles,+CA`,
+    routeMapUrl: `https://www.google.com/maps/dir/${encodeURIComponent(stayMapQuery)}/Santa+Monica+Pier,+CA/2057+Sawtelle+Blvd,+Los+Angeles,+CA/Venice+Beach,+CA/955+S+Vermont+Ave,+Los+Angeles,+CA`,
     stops: day3Stops
   };
 
@@ -1164,7 +1241,7 @@ function buildDaysData() {
         tagEn: "Full-Day Theme Park · Toggleable",
         weatherZh: "63–72°F · 全天户外步行，舒适运动鞋",
         weatherEn: "63–72°F · Full outdoor walking day",
-        routeMapUrl: `https://www.google.com/maps/dir/${encodeURIComponent(stay.enArea + ", CA")}/Universal+Studios+Hollywood,+CA`,
+        routeMapUrl: `https://www.google.com/maps/dir/${encodeURIComponent(stayMapQuery)}/Universal+Studios+Hollywood,+CA`,
         stops: [
           {
             id: "d4-ush-park",
@@ -1252,7 +1329,7 @@ function buildDaysData() {
         tagEn: "Universal OFF · Saves ~$350+ & Relaxed Pace",
         weatherZh: "63–72°F · 山顶风大需防风外套",
         weatherEn: "63–72°F · Breezy on hilltops",
-        routeMapUrl: `https://www.google.com/maps/dir/${encodeURIComponent(stay.enArea + ", CA")}/The+Getty,+Los+Angeles,+CA/The+Grove,+Los+Angeles,+CA/Griffith+Observatory,+Los+Angeles,+CA`,
+        routeMapUrl: `https://www.google.com/maps/dir/${encodeURIComponent(stayMapQuery)}/The+Getty,+Los+Angeles,+CA/The+Grove,+Los+Angeles,+CA/Griffith+Observatory,+Los+Angeles,+CA`,
         stops: [
           {
             id: "d4-getty",
@@ -1372,7 +1449,7 @@ function buildDaysData() {
     tagEn: "Return-Only Santa Barbara · ~420 mi total",
     weatherZh: "SB 60–68°F · 海港微风阳光",
     weatherEn: "SB 60–68°F · Coastal breeze & sun",
-    routeMapUrl: `https://www.google.com/maps/dir/${encodeURIComponent(stay.enArea + ", CA")}/Santa+Barbara+County+Courthouse,+CA/Stearns+Wharf,+Santa+Barbara,+CA/Brophy+Bros,+119+Harbor+Way,+Santa+Barbara,+CA/San+Jose,+CA`,
+    routeMapUrl: `https://www.google.com/maps/dir/${encodeURIComponent(stayMapQuery)}/Santa+Barbara+County+Courthouse,+CA/Stearns+Wharf,+Santa+Barbara,+CA/Brophy+Bros,+119+Harbor+Way,+Santa+Barbara,+CA/San+Jose,+CA`,
     stops: [
       {
         id: "d5-courthouse",
@@ -1540,6 +1617,13 @@ function renderChrome() {
     "2026 圣诞节 LA & Santa Barbara 自驾游仪表盘",
     "2026 Christmas LA & Santa Barbara Road Trip Dashboard"
   );
+  const syncBadge = document.getElementById("sync-badge");
+  if (syncBadge) {
+    syncBadge.textContent = t(
+      "✓ Gmail 已同步 · 12/10 住宿已锁定",
+      "✓ Gmail Synced · Dec 10 Stay Booked"
+    );
+  }
   document.getElementById("app-subtitle").textContent = t(
     "湾区出发 · 去程 I-5 直达 LA · 返程 US-101 沿海玩 Santa Barbara · 2人 / 5天4晚",
     "SF Bay Area · Outbound I-5 Direct to LA · Return US-101 Coastal Santa Barbara · 2 Travelers / 5D4N"
@@ -1548,8 +1632,8 @@ function renderChrome() {
   document.getElementById("btn-export").textContent = t("导出离线 HTML", "Export HTML");
   document.getElementById("btn-reset").textContent = t("重置默认设置", "Reset Defaults");
   document.getElementById("footer-note").textContent = t(
-    "数据核实基准：2026年12月（标注“估算”项请出行前再核对官网实时价）· 所有更改自动本地保存",
-    "Fact-checked Dec 2026 (planning estimates clearly labeled — verify live holiday hours before departure) · Auto-saved locally"
+    "Gmail 预订同步更新：2026-12-10（Little Tokyo 公寓已全额付款 $1,345.38；敏感确认码/门禁链接已脱敏保护）· 所有更改自动本地保存",
+    "Gmail booking sync: Dec 10, 2026 (Little Tokyo stay confirmed & paid $1,345.38; private tokens redacted) · Auto-saved locally"
   );
 
   const themeBtn = document.getElementById("btn-theme");
@@ -1619,15 +1703,22 @@ function renderOverviewTab() {
       </div>
 
       <div class="p-4 rounded-xl bg-[var(--card)] border border-[var(--border)]">
-        <div class="text-xs text-[var(--muted-foreground)]">${t("当前选定住宿基地", "Active Home Base")}</div>
+        <div class="flex items-center justify-between gap-1">
+          <span class="text-xs text-[var(--muted-foreground)]">${t("当前选定住宿基地", "Active Home Base")}</span>
+          ${stay.booked ? `<span class="text-[11px] px-1.5 py-0.5 rounded font-semibold badge-easy">${t("✓ 已付清", "✓ Paid")}</span>` : ""}
+        </div>
         <div class="text-base sm:text-lg font-bold mt-1 truncate">${stay.shortName}</div>
-        <div class="text-xs text-[var(--muted-foreground)] mt-1 tabular-nums">$${stay.price4Nights} / 4N · ${stay.rating}★ (${stay.reviews})</div>
+        <div class="text-xs text-[var(--muted-foreground)] mt-1 tabular-nums">$${formatUsd(stay.price4Nights)} / 4N · ${stay.rating}★ (${stay.reviews})</div>
       </div>
 
       <div class="p-4 rounded-xl bg-[var(--card)] border border-[var(--border)]">
         <div class="text-xs text-[var(--muted-foreground)]">${t("当前总预算 (2人)", "Est. Total (2 People)")}</div>
-        <div class="text-xl sm:text-2xl font-bold mt-0.5 tabular-nums text-[var(--primary)]">$${b.total.toLocaleString()}</div>
-        <div class="text-xs text-[var(--muted-foreground)] mt-0.5 tabular-nums">${t("人均", "Per person")}: $${b.perPerson.toLocaleString()}</div>
+        <div class="text-xl sm:text-2xl font-bold mt-0.5 tabular-nums text-[var(--primary)]">$${formatUsd(b.total)}</div>
+        <div class="text-xs text-[var(--muted-foreground)] mt-0.5 tabular-nums">
+          ${b.paidSoFar > 0
+            ? `${t("已付", "Paid")}: <strong class="text-[var(--success)]">$${formatUsd(b.paidSoFar)}</strong> · ${t("待支", "Rem.")}: ~$${formatUsd(b.remainingEst)}`
+            : `${t("人均", "Per person")}: $${formatUsd(b.perPerson)}`}
+        </div>
       </div>
 
       <div class="p-4 rounded-xl bg-[var(--card)] border border-[var(--border)]">
@@ -1635,6 +1726,35 @@ function renderOverviewTab() {
         <div class="text-base sm:text-lg font-bold mt-1 tabular-nums">${doneCount} / ${state.checklist.length} ${t("已完成", "Done")}</div>
         <div class="w-full h-1.5 rounded-full bg-[var(--secondary)] mt-2 overflow-hidden">
           <div class="h-full bg-[var(--primary)]" style="width:${Math.round((doneCount / Math.max(1, state.checklist.length)) * 100)}%"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CONFIRMED GMAIL BOOKING SYNC BANNER -->
+    <section class="p-4 rounded-xl bg-[var(--card)] border-2 border-[var(--primary)]/40 space-y-2.5">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2 flex-wrap">
+          <span class="text-xs px-2 py-0.5 rounded font-bold badge-easy">${t("✓ 住宿已确认并全额付款", "✓ Stay Confirmed & Paid in Full")}</span>
+          <span class="text-xs sm:text-sm font-bold">${t("Chic & Cozy Home | Walk to Little Tokyo + Parking (房东 Kye)", "Chic & Cozy Home | Walk to Little Tokyo + Parking (Host: Kye)")}</span>
+        </div>
+        <a href="${TRIP_SYNC_META.listingUrl}" target="_blank" rel="noopener noreferrer" class="text-xs text-[var(--link)] underline font-medium">${t("查看 Airbnb 房源 ↗", "View Airbnb Listing ↗")}</a>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 text-xs">
+        <div class="p-2.5 rounded-lg bg-[var(--background)] border border-[var(--card-border)]">
+          <span class="text-[var(--muted-foreground)] block">${t("确认公寓地址", "Confirmed Address")}</span>
+          <strong>107 S Hewitt St, Los Angeles, CA 90012</strong>
+        </div>
+        <div class="p-2.5 rounded-lg bg-[var(--background)] border border-[var(--card-border)]">
+          <span class="text-[var(--muted-foreground)] block">${t("入住 / 退房时间", "Check-In / Check-Out")}</span>
+          <strong>${t("12/23 4:00 PM 后 → 12/27 11:00 AM 前", "Dec 23 after 4:00 PM → Dec 27 by 11:00 AM")}</strong>
+        </div>
+        <div class="p-2.5 rounded-lg bg-[var(--background)] border border-[var(--card-border)]">
+          <span class="text-[var(--muted-foreground)] block">${t("实付总额 (含税已付清)", "Total Paid (Incl. Tax)")}</span>
+          <strong class="tabular-nums text-[var(--success)]">$1,345.38</strong> <span class="text-[var(--muted-foreground)]">($298.50×4 + $151.38)</span>
+        </div>
+        <div class="p-2.5 rounded-lg bg-[var(--background)] border border-[var(--card-border)]">
+          <span class="text-[var(--muted-foreground)] block">${t("入住人数 & 退改节点", "Guests & Cancellation")}</span>
+          <strong>${t("2成人·0宠物 · 12/16 4PM前部分退款", "2 adults·0 pets · Partial refund < Dec 16 4PM")}</strong>
         </div>
       </div>
     </section>
@@ -1649,7 +1769,7 @@ function renderOverviewTab() {
         <div class="flex items-center gap-2 text-xs">
           <span class="text-[var(--muted-foreground)]">${t("快速切换基地：", "Quick Base Switch:")}</span>
           <select id="overview-stay-select" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] text-xs font-medium cursor-pointer">
-            ${STAYS.map(s => `<option value="${s.id}" ${s.id === stay.id ? "selected" : ""}>${s.shortName} ($${s.price4Nights}) ${s.recommended ? "★" : ""}</option>`).join("")}
+            ${STAYS.map(s => `<option value="${s.id}" ${s.id === stay.id ? "selected" : ""}>${s.shortName} ($${formatUsd(s.price4Nights)}${s.booked ? t(" ✓已订", " ✓Booked") : ""}) ${s.recommended ? "★" : ""}</option>`).join("")}
           </select>
         </div>
       </div>
@@ -1973,13 +2093,17 @@ function renderMapTab() {
   if (selectedStay) {
     inspectorHtml = `
       <div class="space-y-2.5">
-        <div class="flex items-center justify-between gap-2">
-          <span class="text-xs px-2 py-0.5 rounded font-semibold ${selectedStay.id === stay.id ? "badge-easy" : "badge-info"}">${selectedStay.id === stay.id ? t("当前基地", "Active Base") : t("候选 Airbnb", "Candidate Stay")}</span>
-          <span class="font-bold tabular-nums text-base">$${selectedStay.price4Nights} <span class="text-xs font-normal text-[var(--muted-foreground)]">/ 4N</span></span>
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <span class="text-xs px-2 py-0.5 rounded font-semibold ${selectedStay.id === stay.id ? "badge-easy" : "badge-info"}">${selectedStay.id === stay.id ? t("当前基地", "Active Base") : t("候选 Airbnb", "Candidate Stay")}</span>
+            ${selectedStay.booked ? `<span class="text-xs px-2 py-0.5 rounded font-semibold badge-easy">${t("✓ 已订并全额付款", "✓ Booked & Paid")}</span>` : ""}
+          </div>
+          <span class="font-bold tabular-nums text-base">$${formatUsd(selectedStay.price4Nights)} <span class="text-xs font-normal text-[var(--muted-foreground)]">/ 4N</span></span>
         </div>
         <h3 class="font-bold text-sm">${selectedStay.name}</h3>
-        <div class="text-xs text-[var(--muted-foreground)]">${selectedStay.zhArea} · ${selectedStay.rating}★ (${selectedStay.reviews}) · ${selectedStay.bedsBaths}</div>
+        <div class="text-xs text-[var(--muted-foreground)]">${t(selectedStay.zhArea, selectedStay.enArea)} · ${selectedStay.rating}★ (${selectedStay.reviews}) · ${selectedStay.bedsBaths}</div>
         <div class="text-xs p-2.5 rounded-lg bg-[var(--background)] border border-[var(--card-border)] space-y-1">
+          ${selectedStay.checkInOutZh ? `<div><strong>${t("入住/退房：", "Check-in/out:")}</strong> ${t(selectedStay.checkInOutZh, selectedStay.checkInOutEn)}</div>` : ""}
           <div><strong>${t("停车：", "Parking:")}</strong> ${t(selectedStay.parkingZh, selectedStay.parkingEn)}</div>
           <div><strong>${t("去 SGV 中餐：", "To SGV:")}</strong> ${formatDrive(selectedStay, "sgv")}</div>
           <div><strong>${t("去 Santa Monica：", "To Santa Monica:")}</strong> ${formatDrive(selectedStay, "santamonica")}</div>
@@ -1988,12 +2112,13 @@ function renderMapTab() {
         </div>
         ${selectedStay.id !== stay.id
           ? `<button type="button" data-select-stay="${selectedStay.id}" class="w-full text-xs py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold cursor-pointer">${t("设为当前住宿基地（同步全站车程与预算）", "Set as Active Base (Sync All Drive Times & Budget)")}</button>`
-          : `<div class="text-xs text-center py-1.5 rounded-lg bg-[var(--secondary)] font-medium">${t("已是当前同步基地 ✓", "Currently Active Base ✓")}</div>`}
+          : `<div class="text-xs text-center py-1.5 rounded-lg bg-[var(--secondary)] font-medium">${selectedStay.booked ? t("✓ 已锁定为本次旅行正式住宿", "✓ Confirmed & Paid Trip Home Base") : t("已是当前同步基地 ✓", "Currently Active Base ✓")}</div>`}
       </div>
     `;
   } else if (selectedPoi) {
     const driveKey = selectedPoi.key === "santabarbara" ? "sb" : selectedPoi.key;
     const driveInfo = stay.drives[driveKey] ? formatDrive(stay, driveKey) : "—";
+    const originQuery = stay.address || (stay.enArea + ", CA");
     inspectorHtml = `
       <div class="space-y-2.5">
         <div class="flex items-center justify-between">
@@ -2006,7 +2131,7 @@ function renderMapTab() {
           <div><strong>${t("坐标：", "Coords:")}</strong> ${selectedPoi.lat.toFixed(4)}, ${selectedPoi.lng.toFixed(4)}</div>
         </div>
         <div class="flex gap-2">
-          <a href="https://www.google.com/maps/dir/${encodeURIComponent(stay.enArea + ", CA")}/${selectedPoi.lat},${selectedPoi.lng}" target="_blank" rel="noopener noreferrer" class="flex-1 text-center text-xs py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-medium">Google Maps 导航 ↗</a>
+          <a href="https://www.google.com/maps/dir/${encodeURIComponent(originQuery)}/${selectedPoi.lat},${selectedPoi.lng}" target="_blank" rel="noopener noreferrer" class="flex-1 text-center text-xs py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-medium">Google Maps 导航 ↗</a>
           <button type="button" data-jump-day="${selectedPoi.day}" class="flex-1 text-xs py-2 rounded-lg border border-[var(--border)] bg-[var(--background)] font-medium cursor-pointer">${t("查看 Day " + selectedPoi.day + " 停车详情", "View Day " + selectedPoi.day + " Parking")}</button>
         </div>
       </div>
@@ -2107,7 +2232,7 @@ function renderMapTab() {
               const isActive = s.id === stay.id;
               const isSel = state.selectedMapPin === s.id;
               const fill = isActive ? "#f59e0b" : "#475569";
-              const labelText = `${s.shortName} $${s.price4Nights}`;
+              const labelText = `${s.shortName}${s.booked ? " ✓" : ""} $${formatUsd(s.price4Nights)}`;
               const pillW = Math.max(128, Math.round(labelText.length * 7.8) + 20);
               const stayOffsets = {
                 "little-tokyo": { dx: 15, dy: -26 },
@@ -2140,7 +2265,7 @@ function renderMapTab() {
               { id: "kettleman", label: "Kettleman City (I-5 加油站)", lat: 36.0083, lng: -119.9618, color: "#15803d", sub: "Day 1 去程休息", side: "right", dy: -18 },
               { id: "pasorobles", label: "Paso Robles (US-101 休息)", lat: 35.6266, lng: -120.6910, color: "#0369a1", sub: "Day 5 返程加油", side: "left", dy: -18 },
               { id: "santabarbara", label: "Santa Barbara (仅返程玩!)", lat: 34.4058, lng: -119.6928, color: "#0369a1", sub: "12/27 法院+栈桥+Brophy", side: "left", dy: -22 },
-              { id: stay.id, label: `LA Base: ${stay.shortName}`, lat: stay.lat, lng: stay.lng, color: "#f59e0b", sub: "12/23–12/27 (4 Nights)", side: "left", dy: 12 }
+              { id: stay.id, label: `LA Base: ${stay.shortName}`, lat: stay.lat, lng: stay.lng, color: "#f59e0b", sub: stay.booked ? "107 S Hewitt St (已订✓)" : "12/23–12/27 (4 Nights)", side: "left", dy: 12 }
             ].map(wp => {
               const pt = projectPoint(wp.lat, wp.lng, "corridor");
               const boxW = 228;
@@ -2222,8 +2347,8 @@ function renderStaysTab() {
     <section class="p-4 rounded-xl bg-[var(--card)] border border-[var(--border)] space-y-3">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h2 class="text-base font-bold">${t("4 套真实 Airbnb 心愿单对比 (Dec 23–27, 4 晚含税总价)", "4 Real Airbnb Wishlist Properties (Dec 23–27, 4-Night Totals)")}</h2>
-          <p class="text-xs text-[var(--muted-foreground)] mt-0.5">${t("点击“设为当前基地”可一键同步全站每日车程、地图红线与预算表 · 绝不虚构房源链接", "Click 'Set as Active Base' to sync drive times, map routes & budget · Zero fabricated listing URLs")}</p>
+          <h2 class="text-base font-bold">${t("4 套真实 Airbnb 心愿单对比 (Little Tokyo 已预订并全额付清)", "4 Real Airbnb Wishlist Properties (Little Tokyo Confirmed & Paid)")}</h2>
+          <p class="text-xs text-[var(--muted-foreground)] mt-0.5">${t("已同步 Gmail 确认邮件：Little Tokyo (107 S Hewitt St) 4晚实付 $1,345.38 · 其余 3 套保留供路线基准对比", "Synced with Gmail receipt: Little Tokyo (107 S Hewitt St) paid in full ($1,345.38) · Other 3 retained for comparison")}</p>
         </div>
         <a href="${AIRBNB_WISHLIST_URL}" target="_blank" rel="noopener noreferrer" class="text-xs px-3 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-medium hover:opacity-90">
           ${t("打开原始 Airbnb 心愿单 ↗", "Open Original Airbnb Wishlist ↗")}
@@ -2235,7 +2360,7 @@ function renderStaysTab() {
           ${[
             { id: "all", label: t("全部 (4)", "All (4)") },
             { id: "recommended", label: t("推荐前二", "Top 2 Picks") },
-            { id: "freeCancel", label: t("已明示免费取消", "Known Free Cancel") },
+            { id: "freeCancel", label: t("已明示退改条款", "Known Cancel Policy") },
             { id: "under1000", label: t("4晚 < $1,000", "Under $1,000") },
             { id: "gated", label: t("地下门禁车库", "Gated Underground") }
           ].map(f => `
@@ -2254,7 +2379,7 @@ function renderStaysTab() {
     <section class="grid grid-cols-1 md:grid-cols-2 gap-4">
       ${filtered.map(s => {
         const isActive = s.id === activeStay.id;
-        const savedUrl = state.customStayUrls[s.id] || "";
+        const savedUrl = state.customStayUrls[s.id] || s.listingUrl || "";
         return `
           <div class="p-4 rounded-xl bg-[var(--card)] border-2 ${isActive ? "border-[var(--primary)]" : "border-[var(--border)]"} flex flex-col justify-between gap-3">
             <div class="space-y-2.5">
@@ -2264,15 +2389,16 @@ function renderStaysTab() {
                     <span class="text-xs font-bold px-2 py-0.5 rounded ${s.recommended ? "badge-easy" : (s.rank === 2 ? "badge-info" : "badge-mod")}">
                       #${s.rank} ${s.recommended ? t("综合首选推荐", "Top Pick") : (s.rank === 2 ? t("备选推荐", "Runner-Up") : t("谨慎考虑", "Caveats"))}
                     </span>
+                    ${s.booked ? `<span class="text-xs font-bold px-2 py-0.5 rounded badge-easy">${t("✓ 已预订并全额付款", "✓ Booked & Paid in Full")}</span>` : ""}
                     ${isActive ? `<span class="text-xs font-bold px-2 py-0.5 rounded bg-[var(--primary)] text-[var(--primary-foreground)]">${t("当前同步中", "Active Base")}</span>` : ""}
                   </div>
                   <h3 class="text-sm sm:text-base font-bold mt-1.5">${s.name}</h3>
                   <div class="text-xs text-[var(--muted-foreground)]">${t(s.zhArea, s.enArea)} · ${s.host}</div>
                 </div>
                 <div class="text-right shrink-0">
-                  <div class="text-lg font-bold tabular-nums text-[var(--primary)]">$${s.price4Nights.toLocaleString()}</div>
-                  ${s.origPrice > s.price4Nights ? `<div class="text-xs line-through text-[var(--muted-foreground)] tabular-nums">$${s.origPrice}</div>` : ""}
-                  <div class="text-xs text-[var(--muted-foreground)]">${t("4晚总价", "4 nights")}</div>
+                  <div class="text-lg font-bold tabular-nums text-[var(--primary)]">$${formatUsd(s.price4Nights)}</div>
+                  ${s.origPrice > s.price4Nights ? `<div class="text-xs line-through text-[var(--muted-foreground)] tabular-nums">$${formatUsd(s.origPrice)}</div>` : ""}
+                  <div class="text-xs text-[var(--muted-foreground)]">${s.paidInFull ? t("4晚实付含税", "4N Paid incl. tax") : t("4晚总价", "4 nights")}</div>
                 </div>
               </div>
 
@@ -2280,6 +2406,8 @@ function renderStaysTab() {
                 <div><span class="text-[var(--muted-foreground)]">${t("评分：", "Rating:")}</span> <strong>${s.rating}★ (${s.reviews})</strong></div>
                 <div><span class="text-[var(--muted-foreground)]">${t("Wi-Fi：", "Wi-Fi:")}</span> <strong>${s.wifi}</strong></div>
                 <div class="col-span-2"><span class="text-[var(--muted-foreground)]">${t("房型：", "Layout:")}</span> <strong>${s.bedsBaths}</strong></div>
+                ${s.checkInOutZh ? `<div class="col-span-2"><span class="text-[var(--muted-foreground)]">${t("入住/退房：", "Check-in/out:")}</span> <strong>${t(s.checkInOutZh, s.checkInOutEn)}</strong></div>` : ""}
+                ${s.priceBreakdownZh ? `<div class="col-span-2"><span class="text-[var(--muted-foreground)]">${t("账单明细：", "Receipt:")}</span> <strong class="text-[var(--success)]">${t(s.priceBreakdownZh, s.priceBreakdownEn)}</strong></div>` : ""}
                 <div class="col-span-2"><span class="text-[var(--muted-foreground)]">${t("停车：", "Parking:")}</span> <strong>${t(s.parkingZh, s.parkingEn)}</strong></div>
                 <div class="col-span-2"><span class="text-[var(--muted-foreground)]">${t("退改：", "Cancel:")}</span> <strong>${t(s.cancelZh, s.cancelEn)}</strong></div>
               </div>
@@ -2300,17 +2428,17 @@ function renderStaysTab() {
 
               <!-- OPTIONAL REAL URL PASTE-IN -->
               <div class="pt-1">
-                <label class="text-xs text-[var(--muted-foreground)] block mb-1">${t("粘贴该房源直达 Airbnb 链接（本地保存，不虚构链接）：", "Paste direct Airbnb listing URL (saved locally):")}</label>
+                <label class="text-xs text-[var(--muted-foreground)] block mb-1">${t("该房源直达 Airbnb 链接（本地保存）：", "Direct Airbnb listing URL (saved locally):")}</label>
                 <div class="flex gap-1.5">
                   <input type="url" data-stay-url="${s.id}" value="${savedUrl.replace(/"/g, "&quot;")}" placeholder="https://www.airbnb.com/rooms/..." class="flex-1 min-w-0 text-xs px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)]" />
-                  ${savedUrl ? `<a href="${savedUrl}" target="_blank" rel="noopener noreferrer" class="text-xs px-2.5 py-1.5 rounded-lg border border-[var(--border)] text-[var(--link)] font-medium shrink-0">打开 ↗</a>` : ""}
+                  ${savedUrl ? `<a href="${savedUrl}" target="_blank" rel="noopener noreferrer" class="text-xs px-2.5 py-1.5 rounded-lg border border-[var(--border)] text-[var(--link)] font-medium shrink-0">${t("打开 ↗", "Open ↗")}</a>` : ""}
                 </div>
               </div>
             </div>
 
             <div class="flex items-center gap-2 pt-2 border-t border-[var(--card-border)]">
               <button type="button" data-select-stay="${s.id}" class="flex-1 text-xs py-2 rounded-lg font-semibold cursor-pointer ${isActive ? "bg-[var(--secondary)] text-[var(--foreground)]" : "bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90"}">
-                ${isActive ? t("✓ 当前已选定为同步基地", "✓ Active Synced Base") : t("设为当前基地（同步车程与预算）", "Set as Active Base")}
+                ${isActive ? (s.booked ? t("✓ 已预订并锁定为当前基地", "✓ Confirmed & Active Base") : t("✓ 当前已选定为同步基地", "✓ Active Synced Base")) : t("设为当前基地（同步车程与预算）", "Set as Active Base")}
               </button>
               <button type="button" data-view-on-map="${s.id}" class="text-xs px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] cursor-pointer font-medium">${t("地图查看", "Map")}</button>
             </div>
@@ -2332,7 +2460,7 @@ function renderStaysTab() {
               <th class="p-2.5 font-semibold">${t("行程目的地", "Destination")}</th>
               ${STAYS.map(s => `
                 <th class="p-2.5 font-semibold ${s.id === activeStay.id ? "text-[var(--primary)] bg-[var(--accent)]" : ""}">
-                  ${s.shortName}<br/><span class="font-normal text-[var(--muted-foreground)]">$${s.price4Nights}</span>
+                  ${s.shortName}${s.booked ? " ✓" : ""}<br/><span class="font-normal text-[var(--muted-foreground)]">$${formatUsd(s.price4Nights)}</span>
                 </th>
               `).join("")}
               ${REF_AREAS.map(r => `<th class="p-2.5 font-medium text-[var(--muted-foreground)]">${t(r.name, r.enName)}</th>`).join("")}
@@ -2368,12 +2496,15 @@ function renderBudgetTab() {
     <section class="grid grid-cols-1 md:grid-cols-3 gap-3">
       <div class="p-4 rounded-xl bg-[var(--card)] border-2 border-[var(--primary)]">
         <div class="text-xs text-[var(--muted-foreground)]">${t("当前配置预估总计 (2人)", "Expected Total (2 People)")}</div>
-        <div class="text-3xl font-bold mt-1 tabular-nums text-[var(--primary)]">$${b.total.toLocaleString()}</div>
-        <div class="text-xs text-[var(--muted-foreground)] mt-1 tabular-nums">${t("人均", "Per person")}: <strong>$${b.perPerson.toLocaleString()}</strong> · ${t("基地", "Base")}: ${stay.shortName}</div>
+        <div class="text-3xl font-bold mt-1 tabular-nums text-[var(--primary)]">$${formatUsd(b.total)}</div>
+        <div class="text-xs text-[var(--muted-foreground)] mt-1 tabular-nums">
+          ${t("人均", "Per person")}: <strong>$${formatUsd(b.perPerson)}</strong>
+          ${b.paidSoFar > 0 ? ` · <span class="text-[var(--success)] font-semibold">${t("已付", "Paid")} $${formatUsd(b.paidSoFar)}</span> (${t("剩余预估", "Est. left")} ~$${formatUsd(b.remainingEst)})` : ` · ${t("基地", "Base")}: ${stay.shortName}`}
+        </div>
       </div>
 
       <div class="p-4 rounded-xl bg-[var(--card)] border border-[var(--border)]">
-        <div class="text-xs text-[var(--muted-foreground)]">${t("省钱紧凑情景 (El Monte + 精简餐饮)", "Budget Scenario (Lean)")}</div>
+        <div class="text-xs text-[var(--muted-foreground)]">${stay.paidInFull ? t("精简弹性情景 (已锁住宿 + 精简餐饮/门票)", "Lean Scenario (Locked Stay + Lean Dining)") : t("省钱紧凑情景 (El Monte + 精简餐饮)", "Budget Scenario (Lean)")}</div>
         <div class="text-2xl font-bold mt-1 tabular-nums text-[var(--success)]">$${b.minScenario.toLocaleString()}</div>
         <div class="text-xs text-[var(--muted-foreground)] mt-1 tabular-nums">${t("人均约", "Per person")}: $${Math.round(b.minScenario / 2).toLocaleString()}</div>
       </div>
@@ -2398,7 +2529,7 @@ function renderBudgetTab() {
       <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5 text-xs">
         <div class="p-2.5 rounded-lg bg-[var(--background)] border border-[var(--card-border)]">
           <div class="flex items-center gap-1.5 text-[var(--muted-foreground)]"><span class="w-2.5 h-2.5 rounded-full" style="background:var(--chart-1)"></span>${t("住宿 (4晚)", "Accommodation")}</div>
-          <div class="font-bold text-sm mt-1 tabular-nums">$${b.accommodation.toLocaleString()} (${pct(b.accommodation)}%)</div>
+          <div class="font-bold text-sm mt-1 tabular-nums">$${formatUsd(b.accommodation)} (${pct(b.accommodation)}%)</div>
         </div>
         <div class="p-2.5 rounded-lg bg-[var(--background)] border border-[var(--card-border)]">
           <div class="flex items-center gap-1.5 text-[var(--muted-foreground)]"><span class="w-2.5 h-2.5 rounded-full" style="background:var(--chart-2)"></span>${t("餐饮 + 油费", "Food & Fuel")}</div>
@@ -2424,7 +2555,7 @@ function renderBudgetTab() {
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h3 class="text-base font-bold">${t("可编辑费用明细（USD · 修改数字自动重算）", "Editable Cost Assumptions (USD · Auto-Recalculates)")}</h3>
-          <p class="text-xs text-[var(--muted-foreground)]">${t("绿色标签为已核实 2026 报价/官方费率，黄色标签为规划假设估算", "Green = Verified 2026 quote/rate · Amber = Planning assumption")}</p>
+          <p class="text-xs text-[var(--muted-foreground)]">${t("绿色标签为已付款账单或官方核实费率，黄色标签为规划假设估算", "Green = Paid receipt or verified 2026 official rate · Amber = Planning assumption")}</p>
         </div>
         <div class="flex flex-wrap gap-2 text-xs">
           <label class="flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--background)] cursor-pointer">
@@ -2452,9 +2583,9 @@ function renderBudgetTab() {
           <tbody class="divide-y divide-[var(--card-border)]">
             <tr>
               <td class="p-2.5 font-medium">${t(`Airbnb 4 晚住宿 (${stay.shortName})`, `Airbnb 4 Nights (${stay.shortName})`)}</td>
-              <td class="p-2.5"><span class="px-1.5 py-0.5 rounded badge-easy">${t("已核实房源页报价", "Verified Listing Quote")}</span></td>
-              <td class="p-2.5"><input type="number" min="0" step="10" data-cost="airbnb" value="${b.accommodation}" class="w-28 px-2 py-1 rounded border border-[var(--border)] bg-[var(--background)] tabular-nums" /></td>
-              <td class="p-2.5 text-right font-bold tabular-nums">$${b.accommodation.toLocaleString()}</td>
+              <td class="p-2.5"><span class="px-1.5 py-0.5 rounded badge-easy">${stay.paidInFull && !c.airbnbManual ? t("✓ 已全额付款 ($1,194+$151.38税)", "✓ Paid in Full ($1,194+$151.38 tax)") : t("已核实房源页报价", "Verified Listing Quote")}</span></td>
+              <td class="p-2.5"><input type="number" min="0" step="0.01" data-cost="airbnb" value="${b.accommodation}" class="w-28 px-2 py-1 rounded border border-[var(--border)] bg-[var(--background)] tabular-nums" /></td>
+              <td class="p-2.5 text-right font-bold tabular-nums">$${formatUsd(b.accommodation)}</td>
             </tr>
             <tr>
               <td class="p-2.5 font-medium">${t("往返及市内油费 (~850 mi)", "Fuel / Driving (~850 mi)")}</td>
