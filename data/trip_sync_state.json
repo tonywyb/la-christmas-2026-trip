@@ -5,12 +5,13 @@
     "end": "2026-12-27",
     "nights": 4
   },
-  "last_synced_at": "2026-12-10T13:35:00-08:00",
+  "last_synced_at": "2026-12-17T11:15:00-08:00",
   "deployments": {
     "github_repo": "https://github.com/tonywyb/la-christmas-2026-trip",
     "github_pages": "https://tonywyb.github.io/la-christmas-2026-trip/",
     "netlify": "https://subtle-alfajores-eddad2.netlify.app/",
-    "netlify_site_subdomain": "subtle-alfajores-eddad2"
+    "netlify_site_subdomain": "subtle-alfajores-eddad2",
+    "google_drive_file_id": "15-GFeCQbYqyFZK7qU3zCS7CizuHAIWFU"
   },
   "processed_gmail_ids": [
     "1a25974d79aa8c06",
@@ -29,7 +30,14 @@
     "1a261c782109b4b2",
     "1a261c80ed6d81da",
     "1a261cca46616a50",
-    "1a261d6a3aa0970d"
+    "1a261d6a3aa0970d",
+    "1a2632f6f0b07be2",
+    "1a28550eac359f34",
+    "1a28550ebb5ea62a",
+    "1a28550eca15199b",
+    "1a2855995de5424b",
+    "1a28559f3243f283",
+    "1a2855a05d3500aa"
   ],
   "confirmed_bookings": {
     "accommodation": {
@@ -59,13 +67,32 @@
         "partial_refund_before_local": "2026-12-16T16:00:00-08:00"
       },
       "pending_followup": "Detailed self check-in & underground garage access guide to be sent by Host Kye before Dec 23 arrival (private portal tokens redacted from public repo)."
+    },
+    "universal_studios": {
+      "status": "ticketed_and_paid_in_full",
+      "checklist_id": "chk-ush",
+      "vendor": "Undercover Tourist (Authorized Universal Studios Hollywood Reseller)",
+      "ticket_type": "Universal Studios Hollywood: 1-Day General Admission Ticket - ADULT",
+      "redemption_date": "2026-12-25",
+      "booked_at": "2026-12-17T10:53:00-08:00",
+      "guests": {
+        "adults": 2
+      },
+      "pricing_usd": {
+        "per_adult_tax_inclusive": 146.32,
+        "quantity": 2,
+        "total_paid": 292.64
+      },
+      "delivery_and_entry": "PDF e-tickets attached in Gmail (10:53 AM PST Undercover Tourist email); scan PDF barcode on mobile or link into official Universal Studios Hollywood App; photo ID + biometric scan at turnstiles (order & confirmation numbers redacted from public repo).",
+      "parking_plan": "Driving from Little Tokyo; General Parking ($40) not included in ticket — pay on-site at garage booth."
     }
   },
   "pending_bookings_to_watch": [
-    "chk-checkin-guide: Host Kye / Hostaway detailed check-in & garage instructions",
-    "chk-enchant: Dec 24 Enchant Christmas timed entry + Santa Anita Park parking ($25)",
-    "chk-ush: Dec 26 Universal Studios Hollywood tickets (or Getty Center timed entry)",
-    "chk-parks: Dec 25 Park's BBQ / Minitable Christmas dinner reservation",
-    "chk-duck: Dec 24 SGV lunch (Ji Rong Peking Duck / Tock Duck House / Lunasia)"
+    "chk-checkin-guide: Host Kye / Hostaway detailed check-in & underground garage instructions (expected Dec 21-22)",
+    "chk-lights: Dec 24 Descanso Gardens Enchanted Forest of Light timed entry ($0 free parking) or Enchant LA backup",
+    "chk-swiss: Dec 26 (3:30 PM sunset slot) Santa Monica Pier Swiss Winter Village Entry-Only tickets",
+    "chk-parks: Dec 26 (7:15 PM) Park's BBQ dinner reservation via Minitable or phone",
+    "chk-duck: Dec 24 SGV lunch (call Ji Rong 24h ahead on Dec 23 for Peking Duck, or Tock Duck House / Lunasia)",
+    "chk-lalive: (Optional) Dec 23 evening L.A. LIVE LA Kings Holiday Ice real-ice skating session"
   ]
 }

@@ -24,8 +24,12 @@ ROOT = Path(__file__).resolve().parent.parent
 STATE_PATH = ROOT / "data" / "trip_sync_state.json"
 
 GMAIL_QUERY = (
-    '(from:airbnb.com OR from:hostaway.com OR "Little Tokyo" OR "107 S Hewitt" '
-    'OR "Enchant Christmas" OR "Universal Studios" OR "Park\'s BBQ" OR Minitable '
+    '(from:airbnb.com OR from:hostaway.com OR from:undercovertourist.com '
+    'OR from:descansogardens.org OR from:feverup.com OR from:minitable.net '
+    'OR "Little Tokyo" OR "107 S Hewitt" OR "Descanso Gardens" OR "Enchanted Forest" '
+    'OR "Enchant Christmas" OR "Universal Studios" OR "Swiss Winter Village" '
+    'OR "République" OR "Republique" OR "Park\'s BBQ" OR Minitable '
+    'OR "Holiday Ice" OR "L.A. LIVE" '
     'OR "Duck House" OR Tock OR Lunasia OR "Ji Rong" OR "Santa Barbara") '
     'after:2026/12/08'
 )
@@ -35,7 +39,10 @@ REDACT_PATTERNS = [
     (re.compile(r"https?://www\.airbnb\.com/l/\S+"), "[REDACTED_INVITE_URL]"),
     (re.compile(r"https?://www\.airbnb\.com/receipt-on-demand\?\S+"), "[REDACTED_RECEIPT_URL]"),
     (re.compile(r"\bHM[A-Z0-9]{8}\b"), "HM••••REDACTED"),
-    (re.compile(r"\bVisa\s+\d{4}\b", re.IGNORECASE), "Visa [REDACTED]"),
+    (re.compile(r"\b\d{6}-\d{6}\b"), "[REDACTED_ORDER_ID]"),
+    (re.compile(r"\b\d{8,10}-[A-Z0-9]{5,10}\b"), "[REDACTED_CONFIRMATION_ID]"),
+    (re.compile(r"(?:Order\s*#?\s*)\d{6,12}", re.IGNORECASE), "Order #[REDACTED]"),
+    (re.compile(r"\b(?:Visa|Mastercard|Amex|Discover|Card(?:\s+ending\s+in)?)\s+\d{4}\b", re.IGNORECASE), "Card [REDACTED]"),
 ]
 
 
