@@ -24,7 +24,7 @@ Even though the user-facing app ships as a single zero-build HTML file (`index.h
 | **Zero-backend co-traveler state sharing** | Stateless Base64 URL fragment serialization (`#s=<base64>`) — shares toggles, restaurant picks, and checklist progress via link without a database |
 | **Live booking synchronization from personal Gmail** | Checkpoint-based Gmail delta scanner (`scripts/sync_trip_from_gmail.py` + `data/trip_sync_state.json`) |
 | **Safe publishing on a public GitHub repository** | Strict **Redaction Boundary** stripping reservation codes, card digits, invite tokens, and unauthenticated Hostaway guest-portal URLs prior to git commit |
-| **No stale browser cache after server-side booking updates** | Schema-versioned `localStorage` migration (`v2–v5 → v6`) that preserves user preferences while promoting newly confirmed bookings |
+| **No stale browser cache after server-side booking updates** | Schema-versioned `localStorage` migration (`v2–v6 → v7`) that preserves user preferences while promoting newly confirmed bookings & holiday bundles |
 
 ### 1.2 End-to-End Ingestion & Dual-CDN Delivery Pipeline
 
@@ -65,7 +65,7 @@ flowchart TD
   subgraph Hydration["4-Tier State Hydration (loadInitialState)"]
     T1["Tier 1: window.__BAKED_STATE__ (Exported Offline HTML Snapshot)"]
     T2["Tier 2: URL Fragment #s=base64 (Stateless Co-Traveler Share Link)"]
-    T3["Tier 3: localStorage la_xmas_2026_state_v6 (Auto-Migrated from v2-v5)"]
+    T3["Tier 3: localStorage la_xmas_2026_state_v7 (Auto-Migrated from v2-v6)"]
     T4["Tier 4: DEFAULT_STATE (Canonical Gmail-Synced Baseline)"]
     T1 -->|"fallback"| T2 -->|"fallback"| T3 -->|"fallback"| T4
   end
@@ -76,7 +76,7 @@ flowchart TD
   subgraph Selectors["Pure Derived Selectors"]
     STAY["getActiveStay() + formatDrive()"]
     BUDGET["computeBudget() (Total / Paid / Remaining / Lean & Peak Scenarios)"]
-    DAYS["buildDaysData() (Dynamic 5-Day Stops, Light Show & SGV Picks)"]
+    DAYS["buildDaysData() (Dynamic 5-Day Stops, Day 1/2/4 Bundle Switchers)"]
   end
 
   STATE --> STAY
@@ -85,10 +85,10 @@ flowchart TD
 
   subgraph Views["6 Tab Renderers + Chrome"]
     CHROME["renderChrome() (Bilingual Header, Sync Pill, Theme)"]
-    V1["renderOverviewTab() (KPIs + Unified Booking Hub)"]
+    V1["renderOverviewTab() (KPIs + Unified Booking Hub + 15-Spot Curation Matrix)"]
     V2["renderItineraryTab()"]
     V3["renderMapTab() (Dual-Scale Equirectangular SVG)"]
-    V4["renderStaysTab() (13-Stop Drive-Time Matrix)"]
+    V4["renderStaysTab() (18-Stop Drive-Time Matrix)"]
     V5["renderBudgetTab() (Focus-Safe Incremental Inputs)"]
     V6["renderChecklistTab()"]
   end
@@ -101,15 +101,15 @@ flowchart TD
 
 ## 2. Key Engineering Highlights
 
-1. **Schema-Versioned `localStorage` Migration (`v2–v5 → v6`)**
-   - *Problem*: Local-first apps store user edits in `localStorage`. When real-world bookings occur (e.g., Little Tokyo Airbnb confirmed at `$1,345.38` and Dec 25 Universal Studios 2× Adult tickets confirmed at `$292.64`), a naive `mergeDeep(DEFAULT_STATE, savedLocalStorage)` overwrites the new server truth with the browser's old cached `not_booked` state.
-   - *Solution*: `loadInitialState()` versions the storage key (`la_xmas_2026_state_v6`). When migrating older `v2`–`v5` clients, it selectively carries forward user preferences (`lang`, `selectedSgv`, `selectedLightShow`, `holidayTraffic`, `toggles`, non-default checklist statuses, and custom checklist items) while enforcing canonical Gmail-confirmed fields (`chk-airbnb = booked`, `chk-ush = ticketed`, `costs.airbnb = 1345.38`, `costs.universalTicketPerPerson = 146.32`).
+1. **Schema-Versioned `localStorage` Migration (`v2–v6 → v7`)**
+   - *Problem*: Local-first apps store user edits in `localStorage`. When real-world bookings occur (e.g., Little Tokyo Airbnb confirmed at `$1,345.38` and Dec 25 Universal Studios 2× Adult tickets confirmed at `$292.64`) or new holiday bundle switchers are introduced, a naive `mergeDeep(DEFAULT_STATE, savedLocalStorage)` overwrites the new server truth with the browser's old cached state.
+   - *Solution*: `loadInitialState()` versions the storage key (`la_xmas_2026_state_v7`). When migrating older `v2`–`v6` clients, it selectively carries forward user preferences (`lang`, `selectedDay1Eve`, `selectedSgv`, `selectedLightShow`, `selectedDay4Eve`, `holidayTraffic`, `toggles`, non-default checklist statuses, and custom checklist items) while enforcing canonical Gmail-confirmed fields (`chk-airbnb = booked`, `chk-ush = ticketed`, `costs.airbnb = 1345.38`, `costs.universalTicketPerPerson = 146.32`).
 
 2. **Zero-Dependency Dual-Scale SVG Cartography (`projectPoint()`)**
    - Instead of loading heavy Leaflet/Mapbox bundles or requiring a billable Google Maps JS API key, `renderMapTab()` uses a self-contained equirectangular projection over two bounding boxes:
-     - **LA Holiday Routes View** (`lng: [-118.55, -117.98]`, `lat: [33.95, 34.23]`) — plots the confirmed Little Tokyo base, stylized freeway corridors (`I-5`, `I-10`, `I-405`, `US-101`, `I-210`), Santa Monica Bay coastline, collision-free label pills, and day-colored route polylines across all 12 LA destinations.
-     - **Full California Corridor View** (`lng: [-122.6, -117.6]`, `lat: [33.6, 37.8]`) — contrasts the **green solid outbound I-5 South** route (`Dec 23` via Kettleman City & Tejon Pass) against the **blue dashed return US-101 North** coastal route (`Dec 27` via Santa Barbara & Paso Robles).
-   - Every stop and daily route card deep-links directly into native **Google Maps Multi-Stop Directions** (`https://www.google.com/maps/dir/...`) anchored to the confirmed rental address (`107 S Hewitt St, Los Angeles, CA 90012`).
+     - **LA Holiday Routes View** (`lng: [-118.55, -117.98]`, `lat: [33.95, 34.23]`) — plots the confirmed Little Tokyo base, stylized freeway corridors (`I-5`, `I-10`, `I-405`, `US-101`, `I-210`), Santa Monica Bay coastline, collision-free label pills, and day-colored route polylines across all active LA destinations & switched bundles.
+     - **Full California Corridor View** (`lng: [-122.6, -117.6]`, `lat: [33.6, 37.8]`) — contrasts the **green solid outbound I-5 South** route (`Dec 23` via Kettleman City & Tejon Pass) against the **blue dashed return US-101 North** coastal route (`Dec 27` via Santa Barbara, **Solvang Julefest**, & Paso Robles).
+   - Every stop and daily route card deep-links directly into native **Google Maps Multi-Stop Directions** (`https://www.google.com/maps/dir/...`) anchored to the confirmed rental address (`107 S Hewitt St, Los Angeles, CA 90012`) and updates dynamically whenever a bundle is switched.
 
 3. **Focus-Preserving Incremental Budget Inputs**
    - Full innerHTML re-renders normally destroy `<input>` focus and cursor position mid-keystroke. In `bindTabEvents()`, `<input type="number" data-cost="...">` updates `state.costs` and patches only the current row's subtotal cell (`td:last-child`) on `input`, deferring the full `renderAll()` (progress bars & scenario cards) until `change`/blur.
@@ -133,37 +133,37 @@ flowchart TD
 | :--- | :--- |
 | **`EN / 中文`** | Switches the entire UI (headers, 9-point parking guides, pros/caveats, notes, checklists) between Chinese and English instantaneously. |
 | **`暗色 / 亮色` (`Dark / Light`)** | Toggles dark and light color themes on standalone web deployments. |
-| **`复制分享链接` (`Copy Share Link`)** | Encodes your current selections (language, SGV restaurant choice, Dec 24 light show choice, itinerary toggles, custom costs, and checklist statuses) into a `#s=...` URL and copies it to your clipboard to send to your co-traveler. |
+| **`复制分享链接` (`Copy Share Link`)** | Encodes your current selections (language, Day 1/2/4 bundle choices, SGV restaurant choice, itinerary toggles, custom costs, and checklist statuses) into a `#s=...` URL and copies it to your clipboard to send to your co-traveler. |
 | **`导出离线 HTML` (`Export HTML`)** | Downloads a single self-contained `index.html` file with all current edits baked in for offline viewing or drag-and-drop Netlify deploys. |
 | **`重置默认设置` (`Reset Defaults`)** | Located in the footer; clears local browser overrides back to the latest Gmail-synced repository defaults. |
 
 ### 3.2 Tab-by-Tab Guide (6 Tabs)
 
-1. **总览 & 订票中心 (`Overview & Booking Hub`)**
-   - **4 KPI Cards**: Booked Home Base (`Little Tokyo ✓ $1,345.38`), Dec 25 Universal Studios (`Ticketed ✓ $292.64 + $40 Parking`), Total 2-Person Budget (`$2,816.02`, broken down into **`$1,638.02` Paid** + **`~$1,178` Remaining**), and Booking Readiness (`2 / 9 Done`).
-   - **5-Day Zero-Backtracking Christmas Panorama**:
-     - **Day 1 (`12/23 Wed`)**: SF Bay Area → I-5 South direct to Little Tokyo + optional L.A. LIVE Holiday Ice (real outdoor ice, 8 min drive).
-     - **Day 2 (`12/24 Thu`)**: SGV Chinese lunch (Ji Rong / Duck House / Lunasia) → Old Pasadena → **Descanso Gardens Enchanted Forest of Light** (`$0` free parking, 1-click toggleable with Enchant LA).
+1. **总览 & 圣诞活动筛选 (`Overview & Holiday Picks`)**
+   - **4 KPI Cards**: Booked Home Base (`Little Tokyo ✓ $1,345.38`), Dec 25 Universal Studios (`Ticketed ✓ $292.64 + $40 Parking`), Total 2-Person Budget (`$2,816.02` default, broken down into **`$1,638.02` Paid** + **`~$1,178` Remaining**), and Booking Readiness (`2 / 9 Done`).
+   - **5-Day Zero-Backtracking Christmas Panorama (with On-the-Fly Bundle Switchers)**:
+     - **Day 1 (`12/23 Wed`)**: SF Bay Area → I-5 South direct to Little Tokyo + **3-Way Arrival-Night Bundle Switcher**: **LA Kings Holiday Ice Festival @ L.A. LIVE** (default, real ice + market, open till `12:30 AM`) ↔ **Pershing Square Skyline Rink** (`$23.32/pp`, 360° DTLA skyscrapers, `5 min` away, last session `8:30 PM`) ↔ **The Americana at Brand `8:00 PM` Free Snowfall** (`$0` Glendale Galleria parking).
+     - **Day 2 (`12/24 Thu · Christmas Eve`)**: SGV Chinese lunch (Ji Rong / Duck House / Lunasia) → Old Pasadena → **Descanso Gardens Enchanted Forest of Light** (`$0` free parking, 1-click toggleable with Enchant LA) → **Altadena Christmas Tree Lane** (`Santa Rosa Ave`, `$0` free 15-min northbound drive-through under 135+ lit 1885 Deodar cedars).
      - **Day 3 (`12/25 Fri · Christmas Day`)**: **Universal Studios Hollywood** full day (`2×` Adult 1-Day tickets paid `$292.64`; driving from Little Tokyo + `$40` General Parking on-site).
-     - **Day 4 (`12/26 Sat`)**: **République** brunch (`8:45 AM` walk-in) → **Venice Beach & Canals** → **Sawtelle Japantown** → **Santa Monica Pier Swiss Winter Village** (`3:30–5:15 PM` sunset slot, Entry-Only) → **The Grove `6:00 PM` snowfall** → **Park's BBQ** dinner (direct Minitable booking link).
-     - **Day 5 (`12/27 Sun`)**: US-101 North coastal return via **Santa Barbara** (Courthouse Clock Tower, Stearns Wharf, Brophy Bros.) → Bay Area.
-   - **Unified Booking & Reservation Hub**: Centralizes all reservation links (Airbnb, Universal Studios / Undercover Tourist, Descanso Gardens, Swiss Winter Village, Park's BBQ Minitable direct link, SGV dining, L.A. LIVE Ice) with live status badges.
+     - **Day 4 (`12/26 Sat`)**: **République** brunch (`8:45 AM` walk-in) → **Venice Beach & Canals** → **Sawtelle Japantown** → **Santa Monica Pier Swiss Winter Village** (`3:30–5:15 PM` sunset slot, Entry-Only) → **3-Way Evening Bundle Switcher** (**The Grove `6:00 PM` Snowfall + 1934 Original Farmers Market** w/ `90-min` validated FREE parking ↔ **Rodeo Drive 50th-Anniv. Lights + Beverly Cañon Gardens** w/ `2-hr` FREE municipal parking before `6:00 PM` ↔ **Do Both Combo** adding a `9:20 PM` Rodeo Drive nightcap after BBQ) → **Park's BBQ** dinner (direct Minitable booking link).
+     - **Day 5 (`12/27 Sun`)**: US-101 North coastal return via **Santa Barbara** (Courthouse Clock Tower, Stearns Wharf, Brophy Bros.) → **🇩🇰 Solvang Julefest Danish Christmas Village** (`6 min` off US-101 N at Buellton; `$0` free parking, windmills, Julefest decor & walk-up Æbleskiver / Danish bakeries) → Bay Area.
+   - **Unified Booking & Reservation Hub + 15-Spot Curated Holiday Matrix**: Centralizes all reservation links and documents verified Dec 23–27 dates/parking for 15 LA & coastal holiday events (including why **123 Farm Cherry Valley** `166-mi` detour & Dec 24 closure and **Knott's Merry Farm** Dec 25 closure are skipped).
 
-2. **每日行程 & 停车 (`Daily Itinerary & Parking`)**
+2. **每日行程 & 停车 (`Daily Itinerary`)**
    - Filter by **`All 5 Days`** or **`Day 1`–`Day 5`**, toggle **`+20m Holiday Traffic`** buffers, or click **`Expand / Collapse All`**.
-   - Includes **1-click Day 2 SGV Restaurant Switcher** and **1-click Day 2 Light Show Switcher** (`Descanso Gardens $0 parking` vs. `Enchant LA $25 parking`).
+   - Includes **4 live 1-click switchers**: Day 1 Arrival-Night 3-Way Bundle, Day 2 SGV Restaurant, Day 2 Light Show (`Descanso $0 parking` vs. `Enchant LA $25 parking`), and Day 4 Saturday Evening 3-Way Bundle (`Grove + Farmers Market` vs. `Rodeo Drive + Beverly Cañon Gardens` vs. `Do Both`).
    - Every stop includes 3 expandable panels: **9-Point Parking Guide**, **Reservation & Ticket Matrix**, and **Important Notes & Holiday Warnings**.
 
-3. **路线地图 (`Interactive Map`)**
-   - Toggle between **`LA Holiday Routes`** (with Day 1–4 filters) and **`Full CA Corridor (I-5 S / 101 N SB)`**, plus one-click multi-stop Google Maps navigation for every day.
+3. **交互地图 (`Interactive Map`)**
+   - Toggle between **`LA Holiday Routes`** (with Day 1–4 filters reflecting active switched bundles) and **`Full CA Corridor (I-5 S / 101 N SB + Solvang)`**, plus one-click multi-stop Google Maps navigation for every day.
 
-4. **住宿 & 车程 (`Base & Drive Matrix`)**
-   - Displays the locked Little Tokyo Airbnb base (`107 S Hewitt St`) and a **13-Destination Drive-Time Matrix** across candidate LA neighborhoods with optional `+20 min` holiday traffic simulation.
+4. **住宿与车程矩阵 (`Stays & Drive Times`)**
+   - Displays the locked Little Tokyo Airbnb base (`107 S Hewitt St`) and an **18-Destination Drive-Time Matrix** covering every stop and alternative bundle across candidate LA neighborhoods with optional `+20 min` holiday traffic simulation.
 
 5. **费用计算器 (`Cost Calculator`)**
-   - Compares **Expected Total** (`$1,638.02` Paid vs. `~$1,178` Remaining), **Lean Scenario**, and **Comfort Holiday Scenario**, plus an editable 13-row USD cost table that recalculates subtotals as you type.
+   - Compares **Expected Total** (`$1,638.02` Paid vs. `~$1,178` Remaining), **Lean Scenario**, and **Comfort Holiday Scenario**, plus an editable 13-row USD cost table that dynamically updates when switching Day 1 or Day 2 options and recalculates subtotals as you type.
 
-6. **行前清单 (`Checklist`)**
+6. **预订清单 (`Booking Checklist`)**
    - Tracks all 9 pre-trip milestones (`Not Booked`, `Need to Confirm`, `Booked ✓`, `Ticketed ✓`) with target deadlines, priority badges, direct booking URLs, and custom item creation.
 
 ---

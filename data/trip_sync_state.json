@@ -5,7 +5,7 @@
     "end": "2026-12-27",
     "nights": 4
   },
-  "last_synced_at": "2026-12-17T11:15:00-08:00",
+  "last_synced_at": "2026-12-17T12:40:00-08:00",
   "deployments": {
     "github_repo": "https://github.com/tonywyb/la-christmas-2026-trip",
     "github_pages": "https://tonywyb.github.io/la-christmas-2026-trip/",
@@ -119,10 +119,10 @@
   },
   "pending_bookings_to_watch": [
     "chk-checkin-guide: Host Kye / Hostaway detailed check-in & underground garage instructions (expected Dec 21-22)",
-    "chk-lights: Dec 24 Descanso Gardens Enchanted Forest of Light timed entry ($0 free parking) or Enchant LA backup",
+    "chk-lights: Dec 24 Descanso Gardens Enchanted Forest of Light timed entry ($0 free parking + Altadena Christmas Tree Lane drive-thru) or Enchant LA backup",
     "chk-swiss: Dec 26 (3:30 PM sunset slot) Santa Monica Pier Swiss Winter Village Entry-Only tickets",
     "chk-parks: Dec 26 (7:15 PM) Park's BBQ dinner reservation via Minitable or phone",
     "chk-duck: Dec 24 SGV lunch (call Ji Rong 24h ahead on Dec 23 for Peking Duck, or Tock Duck House / Lunasia)",
-    "chk-lalive: (Optional) Dec 23 evening L.A. LIVE LA Kings Holiday Ice real-ice skating session"
+    "chk-lalive: (Optional) Dec 23 evening L.A. LIVE Holiday Ice (~$27/pp) or Pershing Square Holiday Ice Rink ($23.32/pp) / Americana at Brand 8 PM free snowfall"
   ]
 }
