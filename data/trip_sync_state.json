@@ -11,7 +11,37 @@
     "github_pages": "https://tonywyb.github.io/la-christmas-2026-trip/",
     "netlify": "https://subtle-alfajores-eddad2.netlify.app/",
     "netlify_site_subdomain": "subtle-alfajores-eddad2",
-    "google_drive_file_id": "15-GFeCQbYqyFZK7qU3zCS7CizuHAIWFU"
+    "google_drive_folder_name": "LA_Xmas_26",
+    "google_drive_folder_id": "1I5FJp4UdC1J40RnOdlahNI5GVnZSukv_",
+    "google_drive_folder_url": "https://drive.google.com/drive/folders/1I5FJp4UdC1J40RnOdlahNI5GVnZSukv_",
+    "google_drive_file_id": "15-GFeCQbYqyFZK7qU3zCS7CizuHAIWFU",
+    "google_drive_artifacts": {
+      "index.html": {
+        "drive_name": "LA-Christmas-2026-Dashboard.html",
+        "file_id": "15-GFeCQbYqyFZK7qU3zCS7CizuHAIWFU",
+        "mime_type": "text/html"
+      },
+      "README.md": {
+        "drive_name": "README.md",
+        "file_id": "1KCBirMrsyGQ0kp_IhfurLefzI-OSrrqI",
+        "mime_type": "text/markdown"
+      },
+      "data/trip_sync_state.json": {
+        "drive_name": "trip_sync_state.json",
+        "file_id": "1hqcRC2DNDZc5g1v8U_JdBHRssZaG4g_1",
+        "mime_type": "application/json"
+      },
+      "scripts/sync_trip_from_gmail.py": {
+        "drive_name": "sync_trip_from_gmail.py",
+        "file_id": "1n80DJSbBn8sbdiIf83fHU39R_jqE6Y8d",
+        "mime_type": "text/x-python"
+      },
+      "netlify.toml": {
+        "drive_name": "netlify.toml",
+        "file_id": "1enY-49XqM1bFdlQi2XKI_9DMq6aBM660",
+        "mime_type": "text/plain"
+      }
+    }
   },
   "processed_gmail_ids": [
     "1a25974d79aa8c06",

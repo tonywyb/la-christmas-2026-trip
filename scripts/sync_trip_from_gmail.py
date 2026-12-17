@@ -145,9 +145,36 @@ def deploy_netlify(site_subdomain: str | None = None) -> int:
     return 0
 
 
+def sync_gdrive() -> int:
+    state = load_state()
+    deployments = state.get("deployments", {})
+    folder_id = deployments.get("google_drive_folder_id", "1I5FJp4UdC1J40RnOdlahNI5GVnZSukv_")
+    artifacts = deployments.get("google_drive_artifacts", {})
+    if not artifacts:
+        print("No google_drive_artifacts configured in data/trip_sync_state.json.", file=sys.stderr)
+        return 1
+
+    print(f"Syncing {len(artifacts)} artifacts to Google Drive folder {folder_id}...")
+    for rel_path, meta in artifacts.items():
+        local_path = ROOT / rel_path
+        file_id = meta.get("file_id")
+        mime_type = meta.get("mime_type", "application/octet-stream")
+        if not local_path.exists():
+            print(f"  [SKIP] Missing local file: {rel_path}", file=sys.stderr)
+            continue
+        cmd = ["gdrive", "mutate", "update", file_id, str(local_path), "--mime-type", mime_type]
+        proc = subprocess.run(cmd, capture_output=True, text=True, check=False)
+        if proc.returncode != 0:
+            print(f"  [ERR] Failed updating {rel_path} ({file_id}): {proc.stderr.strip()}", file=sys.stderr)
+            return proc.returncode
+        print(f"  [OK] {rel_path} -> {meta.get('drive_name')} ({file_id})")
+    return 0
+
+
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Sync LA Christmas 2026 Trip Dashboard from Gmail & deploy to Netlify")
+    parser = argparse.ArgumentParser(description="Sync LA Christmas 2026 Trip Dashboard from Gmail, Google Drive & Netlify")
     parser.add_argument("--check-gmail", action="store_true", help="Check Gmail for new trip confirmation messages")
+    parser.add_argument("--sync-gdrive", action="store_true", help="Update all tracked artifacts in-place inside canonical LA_Xmas_26 Google Drive folder")
     parser.add_argument("--deploy-netlify", action="store_true", help="Deploy index.html to subtle-alfajores-eddad2.netlify.app via NETLIFY_AUTH_TOKEN")
     parser.add_argument("--site", default=None, help="Override Netlify site subdomain")
     args = parser.parse_args()
@@ -155,9 +182,11 @@ def main() -> int:
     rc = 0
     if args.check_gmail:
         rc = check_gmail() or rc
+    if args.sync_gdrive:
+        rc = sync_gdrive() or rc
     if args.deploy_netlify:
         rc = deploy_netlify(args.site) or rc
-    if not args.check_gmail and not args.deploy_netlify:
+    if not args.check_gmail and not args.sync_gdrive and not args.deploy_netlify:
         parser.print_help()
     return rc
 

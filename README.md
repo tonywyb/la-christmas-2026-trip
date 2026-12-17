@@ -3,9 +3,10 @@
 
 An interactive, bilingual (**中文 / EN**), local-first 5-day road trip control center (`Dec 23–27, 2026`: SF Bay Area → I-5 South → Los Angeles → US-101 North → Santa Barbara → Bay Area), paired with a **PII-redacted Gmail-to-GitOps synchronization pipeline**.
 
-## Live Deployments
+## Live Deployments & Canonical Sources of Truth
 
-- **GitHub Pages (Primary)**: https://tonywyb.github.io/la-christmas-2026-trip/
+- **GitHub Pages (Live Web Dashboard)**: https://tonywyb.github.io/la-christmas-2026-trip/
+- **Google Drive Folder (Canonical Trip Artifacts & Dashboard — `LA_Xmas_26`)**: https://drive.google.com/drive/folders/1I5FJp4UdC1J40RnOdlahNI5GVnZSukv_
 - **Netlify (Mirror)**: https://subtle-alfajores-eddad2.netlify.app/
 - **Repository**: https://github.com/tonywyb/la-christmas-2026-trip
 
@@ -29,9 +30,9 @@ Even though the user-facing app ships as a single zero-build HTML file (`index.h
 
 ```mermaid
 flowchart LR
-  subgraph Sources["External Trip Signals"]
+  subgraph Sources["External Trip Signals & Canonical Drive Vault"]
     GM["Gmail Inbox (Airbnb / Undercover Tourist / Tickets / Dining)"]
-    GD["Google Drive Master HTML (15-GFeCQbYqyFZK7qU3zCS7CizuHAIWFU)"]
+    GD["Google Drive Folder LA_Xmas_26 (1I5FJp4UdC1J40RnOdlahNI5GVnZSukv_)"]
   end
 
   subgraph ControlPlane["Sanitization & Sync Layer (Antigravity VM)"]
@@ -175,12 +176,12 @@ la-christmas-2026-trip/
 ├── netlify.toml                    # Netlify static publish & security header configuration
 ├── README.md                       # System architecture overview & bilingual user manual
 ├── data/
-│   └── trip_sync_state.json        # PII-redacted Gmail message-ID checkpoint & confirmed bookings
+│   └── trip_sync_state.json        # PII-redacted Gmail checkpoint, Drive artifact IDs & confirmed bookings
 └── scripts/
-    └── sync_trip_from_gmail.py     # Gmail delta scanner (with PII redactor) & Netlify REST deployer
+    └── sync_trip_from_gmail.py     # Gmail delta scanner, Google Drive folder sync & Netlify REST deployer
 ```
 
-### Syncing New Bookings from Gmail
+### Syncing New Bookings Across Gmail, Google Drive & GitHub Pages
 
 1. **Scan Gmail for unseen trip emails** (Hostaway check-in guide, Descanso Gardens, Universal Studios / Undercover Tourist, Swiss Winter Village, Park's BBQ / Minitable, Tock / Lunasia):
    ```bash
@@ -188,8 +189,11 @@ la-christmas-2026-trip/
    ```
 2. **Incorporate verified details & sync all sources of truth**:
    - Update `data/trip_sync_state.json` (`last_synced_at`, `processed_gmail_ids`, `confirmed_bookings`).
-   - Update `index.html` (`DEFAULT_CHECKLIST`, `DEFAULT_STATE.costs`; bump `STORAGE_KEY` migration when default checklist statuses or prices change).
-   - Sync the updated `index.html` to Google Drive (`15-GFeCQbYqyFZK7qU3zCS7CizuHAIWFU`) and local artifact (`la_christmas_2026_dashboard.html`).
+   - Update `index.html` (`DEFAULT_CHECKLIST`, `DEFAULT_STATE.costs`; bump `STORAGE_KEY` migration when default checklist statuses or prices change) and local artifact (`la_christmas_2026_dashboard.html`).
+   - Push all updated artifacts in-place into the canonical Google Drive folder **`LA_Xmas_26`** (`1I5FJp4UdC1J40RnOdlahNI5GVnZSukv_`):
+     ```bash
+     python3 scripts/sync_trip_from_gmail.py --sync-gdrive
+     ```
 3. **Deploy to GitHub Pages & Netlify**:
    ```bash
    git add index.html data/trip_sync_state.json scripts/sync_trip_from_gmail.py README.md
