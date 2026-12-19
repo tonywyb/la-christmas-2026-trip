@@ -1178,8 +1178,8 @@ function buildDaysData() {
     titleEn: `Day 1 · Bay Area → I-5 Direct to Little Tokyo${state.toggles.laliveIce ? ` + ${d1ShortEn} (1-Click Bundle)` : ""}`,
     tagZh: "去程直达 · 晚间 3 选 1 弹性切换",
     tagEn: "Direct I-5 · 3-Way Evening Switcher",
-    weatherZh: "12/23 实况预报：60° / 52°F · 晴朗 · 降雨 2%",
-    weatherEn: "Dec 23 Forecast: 60° / 52°F · Mostly Sunny · 2% rain",
+    weatherZh: "12/23 NWS 预报：64° / 41°F · 晴朗干爽（夜间转凉备厚外套）",
+    weatherEn: "Dec 23 NWS Forecast: 64° / 41°F · Sunny & Dry (chilly 41°F night — pack warm coat)",
     routeMapUrl: `https://www.google.com/maps/dir/San+Jose,+CA/Kettleman+City,+CA/${encodeURIComponent(stayMapQuery)}`,
     stops: day1Stops
   };
@@ -1307,8 +1307,8 @@ function buildDaysData() {
     titleEn: `Day 2 · Christmas Eve Eastside: SGV + Old Pasadena + ${state.selectedLightShow === "descanso" ? "Descanso Lights" : "Enchant LA"}${state.toggles.christmasTreeLane ? " + Christmas Tree Lane" : ""}`,
     tagZh: "东线零回头路 · 12/24 确认开放",
     tagEn: "Eastside Loop · Open Dec 24",
-    weatherZh: "12/24 实况预报：63° / 53°F · 多云干爽 · 降雨 2% · 4:49 PM 日落",
-    weatherEn: "Dec 24 Forecast: 63° / 53°F · Dry · 2% rain · Sunset 4:49 PM",
+    weatherZh: "12/24 NWS 预报：66° / 43°F · 晴朗无雨（Descanso 放心锁票！）· 夜间 43°F 穿厚大衣",
+    weatherEn: "Dec 24 NWS Forecast: 66° / 43°F · Sunny & 0% rain (safe to book Descanso; 43°F night)",
     routeMapUrl: `https://www.google.com/maps/dir/${encodeURIComponent(stayMapQuery)}/${encodeURIComponent(sgv.address)}/Old+Pasadena,+CA${day2LightStopQuery}${day2TreeLaneQuery}`,
     stops: day2Stops
   };
@@ -1319,10 +1319,10 @@ function buildDaysData() {
     date: "Fri, Dec 25 (Christmas Day)",
     titleZh: "Day 3 · 圣诞节重头戏：Universal Studios Hollywood 全天（已出票 ✓ · 避开 12/26 爆满！）",
     titleEn: "Day 3 · Christmas Day: Universal Studios Hollywood Full Day (Ticketed ✓ · Beats Dec 26 Crowds!)",
-    tagZh: "✓ 2张成人票已出票 ($292.64) · 驾车 15m + 现场停车 $40",
-    tagEn: "✓ 2× Adult Tickets Paid ($292.64) · Drive 15m + $40 Parking",
-    weatherZh: "12/25 实况预报：68° / 54°F · 温和干爽 · 降雨 2%",
-    weatherEn: "Dec 25 Forecast: 68° / 54°F · Mild & Dry · 2% rain",
+    tagZh: "✓ 2张成人票已出票 ($292.64) · 营业 9AM–10PM · 驾车停车 $40",
+    tagEn: "✓ 2× Adult Tickets Paid ($292.64) · Open 9AM–10PM · $40 Parking",
+    weatherZh: "12/25 NWS 预报：66° / 48°F · 晴间多云清爽无雨 · 游园完美天气",
+    weatherEn: "Dec 25 NWS Forecast: 66° / 48°F · Mostly Sunny & Dry · Ideal theme park weather",
     routeMapUrl: `https://www.google.com/maps/dir/${encodeURIComponent(stayMapQuery)}/Universal+Studios+Hollywood,+CA`,
     stops: [
       {
@@ -1330,7 +1330,7 @@ function buildDaysData() {
         time: "08:30–19:30",
         title: t("🏰 Universal Studios Hollywood（已出票 ✓ · 含 Grinchmas™ + 霍格沃茨圣诞灯光 + 2026 新过山车）", "🏰 Universal Studios Hollywood (Ticketed ✓ · Grinchmas™, Hogwarts Holiday & NEW 2026 Coaster)"),
         area: "100 Universal City Plaza, Universal City",
-        duration: "10–11 hrs (开园至 10 PM)",
+        duration: "10–11 hrs (官方营业 9:00 AM–10:00 PM)",
         driveFromPrev: `${t("从", "From")} ${stay.shortName}: ${formatDrive(stay, "universal")}（圣诞节早间高速极顺畅！）`,
         estCost: t(
           `门票已付清 $${formatUsd(state.costs.universalTicketPerPerson * 2)} ($${formatUsd(state.costs.universalTicketPerPerson)}/人×2 含税 ✓)${state.toggles.driftExpress ? ` + Drift单次快通 $${state.costs.driftExpressPerPerson}×2` : ""}${state.toggles.expressPass ? ` + Express $${state.costs.universalExpressPerPerson}×2` : ""} + 现场停车 $${state.costs.universalParking}`,
@@ -1352,21 +1352,21 @@ function buildDaysData() {
         reservation: {
           required: "Yes (已完成出票 ✓ — 2 张成人 1-Day 电子票)",
           recommended: "✓ 已于 12/17 通过 Undercover Tourist 全额付清 ($146.32×2 = $292.64 含税)",
-          ticket: "✓ PDF 电子票已发至 Gmail 附件（手机直接扫码过闸或绑入官方 App；需指纹录入+带 Photo ID）",
-          timed: "指定入园日：2026-12-25 (周五圣诞节 · 营业 9:00 AM–10:00 PM)",
+          ticket: "✓ PDF 电子票已备份至 Gmail 与 LA_Xmas_26 云盘（出发前扫条码绑入官方 USH App Wallet + 带 Photo ID）",
+          timed: "指定入园日：2026-12-25 (周五圣诞节 · 官方已公布营业 9:00 AM–10:00 PM)",
           deadline: "已完成出票 ✓ (12/17)",
           price: "实付 $292.64 / 2人 ($146.32/人 含税已付清) · 停车现场刷卡 $40 (门票不含停车)",
           url: "https://www.universalstudioshollywood.com/web/en/us/calendar-and-hours",
           altUrl: "https://www.undercovertourist.com/los-angeles/universal-studios-hollywood/",
           altLabelZh: "Undercover Tourist ↗",
           altLabelEn: "Undercover Tourist ↗",
-          status: "✅ 已出票并全额付清 (Dec 25 成人 1-Day ×2 · 电子票 PDF 在 Gmail) · 预测人流 ~55%"
+          status: "✅ 已出票并全额付清 (Dec 25 成人 1-Day ×2 · PDF 已存 LA_Xmas_26 云盘) · 预测人流 ~55%"
         },
         notes: [
-          "✅ 已出票入园须知 (12/17 Gmail 同步)：2 张 12/25 成人 1-Day General Admission 电子票已作为 Adobe PDF 附件发至 Gmail（注意：邮件正文不可作凭证，请保存附件 PDF 条码或提前绑定至 Universal Studios Hollywood 官方 App；入园需刷指纹并建议携带 Photo ID；门票不含停车，当日驾车进 General Parking 收费亭付 $40）。",
-          "🔥 为什么 12/25 是全程唯一无冲突最佳日：12/25 开满 13 小时 (9AM–10PM)、人流仅 ~55%（12/26 80% 爆满，12/24 早 7PM 关门），且完美消化圣诞节大量餐厅/Descanso 闭园的问题！",
+          "✅ 出发前 1 分钟小动作：下载【Universal Studios Hollywood 官方 App】，打开 Wallet 扫描 LA_Xmas_26 云盘或 Gmail 里的 2 张 PDF 门票条码完成绑定（方便入园当天随时抢 Super Nintendo World / Toadstool Cafe 预约，过闸记得带 Photo ID 刷指纹；当日驾车进 General Parking 收费亭刷卡付 $40）。",
+          "🔥 为什么 12/25 是全程唯一无冲突最佳日：官方已公布 12/25 开满 13 小时 (9:00 AM–10:00 PM)、人流仅 ~55%（12/26 80% 爆满，12/24 早 7PM 关门），且完美消化圣诞节大量餐厅/Descanso 闭园的问题！",
           "⚠️ 2026 新过山车规则：【Fast & Furious: Hollywood Drift】含在普通门票内，但【普通 Universal Express 不包含此项目】（周五单次定时快通另售 ~$24.95/人）。",
-          "🏃 两人无 Express 丝滑攻略：8:30 AM 到大门口 → 开园直冲【Lower Lot 超级任天堂世界 Mario Kart + 侏罗纪 + 木乃伊】或先刷【Hollywood Drift】→ 善用 Single Rider 单人通道 → 傍晚 5:30 PM 后看【霍格沃茨圣诞灯光】与【Grinchmas 亮灯】。"
+          "🏃 两人无 Express 丝滑攻略：8:15–8:30 AM 进停车楼、8:40 AM 到大门口 → 9:00 AM 开园直冲【Lower Lot 超级任天堂世界 Mario Kart + 侏罗纪 + 木乃伊】或先刷【Hollywood Drift】→ 善用 Single Rider 单人通道 → 傍晚 5:30 PM 后看【霍格沃茨圣诞灯光】与【Grinchmas 亮灯】。"
         ]
       },
       {
@@ -1658,8 +1658,8 @@ function buildDaysData() {
     titleEn: `Day 4 · 🥐République Brunch + Coast + 🇨🇭SM Pier Swiss Village${d4EveSummaryEn} + Park's BBQ`,
     tagZh: "早午餐顺路向西 · 日落瑞士村 · 傍晚3方案一键切换",
     tagEn: "Brunch Westbound · Sunset Swiss Village · 3-Way Eve Bundle",
-    weatherZh: "12/26 实况预报：70° / 49°F · 晴朗舒适 · 4:50 PM 太平洋日落",
-    weatherEn: "Dec 26 Forecast: 70° / 49°F · Mild & Sunny · Pacific Sunset 4:50 PM",
+    weatherZh: "12/26 NWS 预报：70° / 49°F · 温暖晴朗 · 8ft 冬季王潮栈桥观浪极壮观（勿下湿礁石）",
+    weatherEn: "Dec 26 NWS Forecast: 70° / 49°F · Warm & Sunny · 8ft King Tides (great Pier surf views!)",
     routeMapUrl: `https://www.google.com/maps/dir/${encodeURIComponent(stayMapQuery)}/624+S+La+Brea+Ave,+Los+Angeles,+CA/2100+Ocean+Front+Walk,+Venice,+CA/2057+Sawtelle+Blvd,+Los+Angeles,+CA/333+Civic+Center+Dr,+Santa+Monica,+CA${d4RouteMid}/955+S+Vermont+Ave,+Los+Angeles,+CA${d4RoutePost}`,
     stops: day4Stops
   };
@@ -1827,8 +1827,8 @@ function buildDaysData() {
     titleEn: `Day 5 · Scenic Return: Check-Out → US-101 N → Santa Barbara & Brophy${state.toggles.solvang ? " → 🇩🇰 Solvang Julefest" : ""} → Bay Area`,
     tagZh: state.toggles.solvang ? "返程串游 SB + 🇩🇰丹麦村 · 仅绕 6m" : "返程专玩 Santa Barbara · 约 420 mi",
     tagEn: state.toggles.solvang ? "Return SB + 🇩🇰Solvang Julefest (+6m off 101)" : "Return-Only Santa Barbara · ~420 mi",
-    weatherZh: "12/27 实况预报：68° / 54°F · 阴天，42% 概率小雨（备折叠伞）",
-    weatherEn: "Dec 27 Forecast: 68° / 54°F · Overcast, 42% light shower chance (pack umbrella)",
+    weatherZh: "12/27 NWS 预报：68° / 50°F · 温和多云（中央海岸备一把折叠伞）",
+    weatherEn: "Dec 27 NWS Forecast: 68° / 50°F · Mild & Partly Cloudy (pack light umbrella)",
     routeMapUrl: `https://www.google.com/maps/dir/${encodeURIComponent(stayMapQuery)}/Santa+Barbara+County+Courthouse,+CA/Stearns+Wharf,+Santa+Barbara,+CA/Brophy+Bros,+119+Harbor+Way,+Santa+Barbara,+CA${state.toggles.solvang ? "/Solvang,+CA" : ""}/San+Jose,+CA`,
     stops: day5Stops
   };
@@ -1869,8 +1869,8 @@ function renderChrome() {
   document.getElementById("btn-export").textContent = t("导出离线 HTML", "Export HTML");
   document.getElementById("btn-reset").textContent = t("重置默认设置", "Reset Defaults");
   document.getElementById("footer-note").textContent = t(
-    "Gmail & LA_Xmas_26 云盘同步至 2026.12.17（Little Tokyo $1,345.38 + 12/25 环球影城 $292.64 已出票 ✓ · 含小红书精选 1-Click 圣诞切换包与 🇩🇰Solvang 丹麦村）",
-    "Synced w/ Gmail & LA_Xmas_26 Drive Dec 17, 2026 (Little Tokyo $1,345.38 + Dec 25 USH $292.64 Ticketed ✓ · Incl. 1-Click Holiday Bundles & 🇩🇰Solvang)"
+    "Gmail & LA_Xmas_26 云盘同步至 2026.12.18（Little Tokyo $1,345.38 + 12/25 环球影城 $292.64 已出票 ✓ · 含 12/18 NWS 官方气象更新与 1-Click 圣诞切换包）",
+    "Synced w/ Gmail & LA_Xmas_26 Drive Dec 18, 2026 (Little Tokyo $1,345.38 + Dec 25 USH $292.64 Ticketed ✓ · Incl. Dec 18 NWS Weather & 1-Click Holiday Bundles)"
   );
 
   const themeBtn = document.getElementById("btn-theme");
@@ -1984,11 +1984,11 @@ function renderOverviewTab() {
 
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
         ${[
-          { day: 1, date: "12/23 Wed", zh: `I-5 直达 + ${d1ShortZh}`, en: `I-5 Direct + ${d1ShortEn}`, sub: t("入住 Little Tokyo · 拉面 · 晚间三选一切换", "Check-in Little Tokyo · Ramen · 3-way eve"), wx: "60°/52° 晴" },
-          { day: 2, date: "12/24 Thu", zh: `SGV + ${state.selectedLightShow === "descanso" ? "Descanso" : "Enchant"}${state.toggles.christmasTreeLane ? " + 雪松大道" : ""}`, en: `SGV + ${state.selectedLightShow === "descanso" ? "Descanso" : "Enchant"}${state.toggles.christmasTreeLane ? " + Tree Lane" : ""}`, sub: `${sgv.area} → ${state.selectedLightShow === "descanso" ? t("森林灯光", "Forest Lights") : "Santa Anita"}${state.toggles.christmasTreeLane ? t(" → 百年雪松灯海", " → Tree Lane") : ""}`, wx: "63°/53° 干爽" },
-          { day: 3, date: "12/25 Fri", zh: "🏰 环球影城全天 (已出票✓)", en: "🏰 Universal Studios (Ticketed✓)", sub: t("门票已付 $292.64 · 驾车+停车 $40", "Paid $292.64 · Drive + $40 Park"), wx: "66°/48° 干爽" },
-          { day: 4, date: "12/26 Sat", zh: `🥐早午餐 + 🇨🇭瑞士村 + ${state.selectedDay4Eve === "beverly_hills" ? "比佛利" : "Grove/烤肉"}`, en: `🥐Brunch + 🇨🇭Swiss + ${state.selectedDay4Eve === "beverly_hills" ? "Beverly" : "Grove/KBBQ"}`, sub: t(`République → 3:30瑞士村 → ${d4ShortZh} → Park's`, `République → 3:30 Swiss → ${d4ShortEn} → Park's`), wx: "70°/49° 晴" },
-          { day: 5, date: "12/27 Sun", zh: `101 N → SB${state.toggles.solvang ? " + 🇩🇰丹麦村" : ""}`, en: `101 N → SB${state.toggles.solvang ? " + 🇩🇰Solvang" : ""}`, sub: t(`法院钟楼 · Brophy${state.toggles.solvang ? " · 风车+松饼球" : ""}`, `Courthouse · Brophy${state.toggles.solvang ? " · Solvang Julefest" : ""}`), wx: "68°/54° 多云" }
+          { day: 1, date: "12/23 Wed", zh: `I-5 直达 + ${d1ShortZh}`, en: `I-5 Direct + ${d1ShortEn}`, sub: t("入住 Little Tokyo · 拉面 · 晚间三选一切换", "Check-in Little Tokyo · Ramen · 3-way eve"), wx: "64°/41° 晴" },
+          { day: 2, date: "12/24 Thu", zh: `SGV + ${state.selectedLightShow === "descanso" ? "Descanso" : "Enchant"}${state.toggles.christmasTreeLane ? " + 雪松大道" : ""}`, en: `SGV + ${state.selectedLightShow === "descanso" ? "Descanso" : "Enchant"}${state.toggles.christmasTreeLane ? " + Tree Lane" : ""}`, sub: `${sgv.area} → ${state.selectedLightShow === "descanso" ? t("森林灯光", "Forest Lights") : "Santa Anita"}${state.toggles.christmasTreeLane ? t(" → 百年雪松灯海", " → Tree Lane") : ""}`, wx: "66°/43° 晴爽" },
+          { day: 3, date: "12/25 Fri", zh: "🏰 环球影城全天 (已出票✓)", en: "🏰 Universal Studios (Ticketed✓)", sub: t("门票已付 $292.64 · 营业9AM-10PM · 停车$40", "Paid $292.64 · 9AM-10PM · $40 Park"), wx: "66°/48° 晴爽" },
+          { day: 4, date: "12/26 Sat", zh: `🥐早午餐 + 🇨🇭瑞士村 + ${state.selectedDay4Eve === "beverly_hills" ? "比佛利" : "Grove/烤肉"}`, en: `🥐Brunch + 🇨🇭Swiss + ${state.selectedDay4Eve === "beverly_hills" ? "Beverly" : "Grove/KBBQ"}`, sub: t(`République → 3:30瑞士村 → ${d4ShortZh} → Park's`, `République → 3:30 Swiss → ${d4ShortEn} → Park's`), wx: "70°/49° 暖晴" },
+          { day: 5, date: "12/27 Sun", zh: `101 N → SB${state.toggles.solvang ? " + 🇩🇰丹麦村" : ""}`, en: `101 N → SB${state.toggles.solvang ? " + 🇩🇰Solvang" : ""}`, sub: t(`法院钟楼 · Brophy${state.toggles.solvang ? " · 风车+松饼球" : ""}`, `Courthouse · Brophy${state.toggles.solvang ? " · Solvang Julefest" : ""}`), wx: "68°/50° 多云" }
         ].map(card => `
           <button type="button" data-jump-day="${card.day}" class="text-left p-3 rounded-xl border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] transition cursor-pointer flex flex-col justify-between gap-2">
             <div>
@@ -2141,14 +2141,14 @@ function renderOverviewTab() {
       </div>
 
       <div class="lg:col-span-5 p-4 sm:p-5 rounded-xl bg-[var(--card)] border border-[var(--border)] space-y-2.5">
-        <h2 class="text-base font-bold">${t("2026.12.23–27 最新 LA 实况预报（12/17 更新）", "Live LA Weather Outlook (Updated Dec 17, 2026)")}</h2>
+        <h2 class="text-base font-bold">${t("2026.12.23–27 最新 NWS 官方气象预报（12/18 更新 · 全程干爽！）", "Official NWS LA Weather Outlook (Updated Dec 18, 2026 · Dry All Trip!)")}</h2>
         <div class="space-y-1.5 text-xs">
           ${[
-            ["12/23 Wed", "60° / 52°F", t("晴朗 · 干爽 · 适合自驾南下", "Mostly Sunny · Dry")],
-            ["12/24 Thu", "63° / 53°F", t("多云干爽 · 夜间看灯+雪松大道穿外套", "Mostly Cloudy & Dry · Coat at night")],
-            ["12/25 Fri", "66° / 48°F", t("清爽干爽 · 环球影城完美天气！", "Crisp & Dry · Ideal park day!")],
-            ["12/26 Sat", "70° / 49°F", t("温暖晴朗 · 海滩+瑞士村+夜景极舒适", "Warm & Sunny · Great beach & lights day")],
-            ["12/27 Sun", "68° / 54°F", t("多云微雨概率 · SB + 🇩🇰Solvang 备折叠伞", "Overcast · Pack umbrella for SB + Solvang")]
+            ["12/23 Wed", "64° / 41°F", t("晴朗干爽 · 冷锋已过境 · 夜间 41°F 备厚外套", "Sunny & Dry · Chilly 41°F night")],
+            ["12/24 Thu", "66° / 43°F", t("晴朗无雨 · Descanso 放心锁票 · 夜间穿厚大衣", "Sunny & 0% rain · Coat for night lights")],
+            ["12/25 Fri", "66° / 48°F", t("晴间多云无雨 · 环球影城 9AM–10PM 完美天气！", "Mostly Sunny & Dry · Ideal USH park day!")],
+            ["12/26 Sat", "70° / 49°F", t("温暖晴朗 · 8ft 冬季王潮栈桥观浪极佳", "Warm & Sunny · 8ft King Tides surf views")],
+            ["12/27 Sun", "68° / 50°F", t("温和多云 · SB + 🇩🇰Solvang 返程备把折叠伞", "Mild & Partly Cloudy · Pack light umbrella")]
           ].map(row => `
             <div class="flex items-center justify-between gap-2 p-2 rounded-lg bg-[var(--background)] border border-[var(--card-border)]">
               <span class="font-bold w-20 shrink-0">${row[0]}</span>
@@ -2788,13 +2788,17 @@ function renderChecklistTab() {
     { val: "ticketed", zh: "已购票 ✓", en: "Ticketed ✓", cls: "badge-easy" }
   ];
   const doneCount = state.checklist.filter(i => i.status === "booked" || i.status === "ticketed").length;
+  const nowPt = new Date(new Date().toLocaleString("en-US", { timeZone: "America/Los_Angeles" }));
+  const daysToGo = Math.round((new Date(2026, 11, 23) - new Date(nowPt.getFullYear(), nowPt.getMonth(), nowPt.getDate())) / 86400000);
+  const cdZh = daysToGo > 0 ? `距离 12/23 出发仅 ${daysToGo} 天！` : (daysToGo === 0 ? "12/23 今天出发！" : "旅途进行中 · 圣诞快乐！");
+  const cdEn = daysToGo > 0 ? `${daysToGo} Day${daysToGo === 1 ? "" : "s"} to Go!` : (daysToGo === 0 ? "Departure Day (Dec 23)!" : "Trip in Progress!");
 
   return `
     <section class="p-4 rounded-xl bg-[var(--card)] border border-[var(--border)] space-y-3">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h2 class="text-base font-bold">${t("行前预订清单（距离 12/23 出发仅 6 天！）", "Pre-Trip Booking Checklist (6 Days to Go!)")}</h2>
-          <p class="text-xs text-[var(--muted-foreground)] mt-0.5">${t("优先搞定：12/24 Descanso 灯光秀 + 12/26 Park's BBQ (Minitable) & 瑞士圣诞村(3:30 PM)", "Top priorities: Dec 24 Descanso Lights + Dec 26 Park's BBQ (Minitable) & Swiss Village (3:30 PM)")}</p>
+          <h2 class="text-base font-bold">${t(`行前预订清单（${cdZh}）`, `Pre-Trip Booking Checklist (${cdEn})`)}</h2>
+          <p class="text-xs text-[var(--muted-foreground)] mt-0.5">${t("优先搞定：12/24 Descanso 灯光秀（NWS 已确认无雨放心锁票！）+ 12/26 Park's BBQ (Minitable) & 瑞士圣诞村(3:30 PM)", "Top priorities: Dec 24 Descanso Lights (NWS 0% rain confirmed!) + Dec 26 Park's BBQ (Minitable) & Swiss Village (3:30 PM)")}</p>
         </div>
         <div class="text-xs font-bold tabular-nums px-3 py-1.5 rounded-lg bg-[var(--secondary)]">${doneCount} / ${state.checklist.length} ${t("已完成", "Done")}</div>
       </div>

@@ -203,19 +203,19 @@ la-christmas-2026-trip/
 
 ---
 
-## 5. Current Synced Booking Snapshot (`2026-12-17`)
+## 5. Current Synced Booking Snapshot (`2026-12-18`)
 
 - **Accommodation (`Booked & Paid in Full — $1,345.38`)**: *Chic & Cozy Home | Walk to Little Tokyo + Parking* (https://www.airbnb.com/rooms/1285624909495929450)
   - **Address**: `107 S Hewitt St, Los Angeles, CA 90012` (Host: **Kye**; local support office at `3213 Fowler St, LA 90063`)
   - **Check-In / Check-Out**: `Wed, Dec 23, 2026` after `4:00 PM` → `Sun, Dec 27, 2026` by `11:00 AM` (`2` adults, `0` pets; gated underground parking spot included)
   - **Total Paid**: `$1,345.38` (`$298.50 × 4` nights `= $1,194.00` + `$151.38` taxes)
 - **Day 3 Theme Park (`Ticketed & Paid in Full — $292.64`)**: *Universal Studios Hollywood — 1-Day General Admission (2× Adult)*
-  - **Redemption Date**: `Fri, Dec 25, 2026` (Christmas Day)
-  - **Vendor & Delivery**: Purchased via **Undercover Tourist** (`$146.32 × 2 = $292.64` tax-inclusive); PDF e-tickets delivered to Gmail (`10:53 AM PST, Dec 17, 2026`) — scan PDF barcode directly or link into the Universal Studios Hollywood App
-  - **Transport & Parking**: Driving from Little Tokyo (`~20–25 min` on Christmas morning) + `$40` General Parking paid on-site at garage booth
+  - **Redemption Date & Hours**: `Fri, Dec 25, 2026` (Christmas Day · Official Hours `9:00 AM – 10:00 PM`)
+  - **Vendor & Delivery**: Purchased via **Undercover Tourist** (`$146.32 × 2 = $292.64` tax-inclusive); PDF e-tickets archived in Gmail & `LA_Xmas_26` Google Drive — scan PDF barcode directly or link into the official Universal Studios Hollywood App Wallet
+  - **Transport & Parking**: Driving from Little Tokyo (`~15–24 min` on Christmas morning) + `$40` General Parking paid on-site at garage booth
 - **Total Paid So Far**: **`$1,638.02`** (Estimated remaining on-trip/pending spend: **`~$1,178`**)
-- **Next High-Priority Bookings**:
-  1. `Dec 24 (5:30/6:00 PM)` **Descanso Gardens Enchanted Forest of Light** timed tickets (`$0` free parking)
+- **Next High-Priority Bookings (5 Days Before Departure)**:
+  1. `Dec 24 (5:30/6:00 PM)` **Descanso Gardens Enchanted Forest of Light** timed tickets (`$0` free parking + free Altadena Christmas Tree Lane drive-thru; NWS Dec 18 confirms Sunny & Dry `66°/43°F`)
   2. `Dec 26 (7:15 PM)` **Park's BBQ** dinner reservation via Minitable (`https://client.minitable.net/c_reservation?sid=sfda768d51ce563ad84c6bd58647811cb`) or `(213) 380-1717`
   3. `Dec 26 (3:30 PM)` **Santa Monica Pier Swiss Winter Village** Entry-Only tickets (`$12.90–$15.90/pp`)
   4. `Dec 21–22` Receive Host Kye's self check-in & underground garage access guide + `Dec 23` call Ji Rong (`626-280-8600`) 24h ahead to reserve Peking Duck
