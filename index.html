@@ -1212,6 +1212,41 @@ function buildDaysData() {
   // DAY 2: Thu Dec 24 (Christmas Eve) — SGV Chinese → Old Pasadena → Descanso Gardens (or Enchant LA) → Altadena Christmas Tree Lane Drive-Thru
   const day2Stops = [
     {
+      id: "d2-am",
+      time: "09:00–11:00",
+      title: t("Little Tokyo 慢享早晨：日式早餐/咖啡 + 日本村广场 + 福月堂麻糬（车不用动）", "Little Tokyo Slow Morning: Breakfast/Coffee + Japanese Village Plaza + Fugetsu-Do Mochi (car stays parked)"),
+      area: "Little Tokyo (Japanese Village Plaza · 1st St · Astronaut E.S. Onizuka St), Los Angeles",
+      duration: "~2 hrs",
+      driveFromPrev: t("步行 0–10 min（住处 107 S Hewitt St 就在 Little Tokyo 步行圈，车留在地下车库）", "Walk 0–10 min (your Airbnb is inside Little Tokyo — leave the car in the garage)"),
+      estCost: t("早餐 + 咖啡 + 麻糬约 $25–$40 (2人) · 停车 $0", "Breakfast + coffee + mochi ~$25–$40 (for 2) · Parking $0"),
+      mapUrl: "https://www.google.com/maps/search/?api=1&query=Japanese+Village+Plaza+Little+Tokyo+Los+Angeles",
+      parking: {
+        avail: "N/A (步行 · 车不动)",
+        lot: "Airbnb 地下门禁车库（早上不用取车）",
+        type: "住处自带车库 (Garage at Airbnb)",
+        cost: "$0",
+        walk: "0–10 min 步行到 Japanese Village Plaza / 1st St",
+        hours: "多数店 8–9 AM 起营业；12/24 圣诞前夜部分小店/博物馆提前打烊，出门前在 Google Maps 确认当日营业时间",
+        advance: "无需预订",
+        diff: "Easy",
+        tip: "10:45 前回车上、11:00 出发去 SGV（Little Tokyo → SGV 约 12–15 mi · 20–35 min，平安夜白天车流可能略多，已留缓冲）。",
+        parkMap: "https://www.google.com/maps/search/?api=1&query=107+S+Hewitt+St+Los+Angeles+CA+90012"
+      },
+      reservation: {
+        required: "No", recommended: "No", ticket: "No", timed: "No",
+        deadline: "无",
+        price: "免费逛街 · 仅早餐/小吃自费",
+        url: "https://littletokyola.org/holidays",
+        status: "公共街区开放；⚠️ 日裔美国人国家博物馆 JANM 因翻新闭馆，2027-01-23 才重开，本次不要排它。"
+      },
+      notes: [
+        "🥣 早餐二选一：① Little Tokyo 日式早餐/咖啡馆慢慢吃（出门前在 Google Maps 选 8–9 点已营业且评分高的）；② 步行或 Uber 5 分钟到 Grand Central Market（DTLA 美食市集，当日营业时间出发前确认）。",
+        "🍡 Fugetsu-Do (315 E 1st St，1903 年老店) 买几块麻糬当路上点心，再逛 Japanese Village Plaza 的圣诞装饰与小店（平安夜部分店可能提早关）。",
+        "🎨 想多走一点（可选，替换其中一项）：Angels Flight 小红缆车 + Walt Disney Concert Hall 外观免费拍照；The Broad 免费入场但平安夜仅 11:00–15:00 且需约时间场次，会与 11:30 的 SGV 午餐冲突，除非你放弃 SGV 午餐。",
+        "💤 这也是整趟旅程里唯一一个可以睡到自然醒的早晨：前一晚 12/23 开了约 6 小时 I-5，晚上 12/24 还要逛灯展到 20:00 以后，早上别排太满。"
+      ]
+    },
+    {
       id: "d2-sgv",
       time: "11:30–13:00",
       title: t(`SGV 圣盖博谷地道中餐：${sgv.name}`, `SGV Authentic Chinese Lunch: ${sgv.name}`),
@@ -1328,8 +1363,8 @@ function buildDaysData() {
   const day2 = {
     day: 2,
     date: "Thu, Dec 24 (Christmas Eve)",
-    titleZh: `Day 2 · 平安夜东线：SGV 中餐 + Old Pasadena + ${state.selectedLightShow === "descanso" ? "Descanso 森林灯展" : "Enchant LA"}${state.toggles.christmasTreeLane ? " + 雪松灯光大道" : ""}`,
-    titleEn: `Day 2 · Christmas Eve Eastside: SGV + Old Pasadena + ${state.selectedLightShow === "descanso" ? "Descanso Lights" : "Enchant LA"}${state.toggles.christmasTreeLane ? " + Christmas Tree Lane" : ""}`,
+    titleZh: `Day 2 · 平安夜东线：Little Tokyo 慢早晨 + SGV 中餐 + Old Pasadena + ${state.selectedLightShow === "descanso" ? "Descanso 森林灯展" : "Enchant LA"}${state.toggles.christmasTreeLane ? " + 雪松灯光大道" : ""}`,
+    titleEn: `Day 2 · Christmas Eve Eastside: Little Tokyo Morning + SGV + Old Pasadena + ${state.selectedLightShow === "descanso" ? "Descanso Lights" : "Enchant LA"}${state.toggles.christmasTreeLane ? " + Christmas Tree Lane" : ""}`,
     tagZh: "东线零回头路 · 12/24 确认开放",
     tagEn: "Eastside Loop · Open Dec 24",
     weatherZh: "12/24 NWS 预报：66° / 43°F · 晴朗无雨（Descanso 放心锁票！）· 夜间 43°F 穿厚大衣",
@@ -1637,6 +1672,8 @@ function buildDaysData() {
       notes: [
         "📌 为什么 Google Maps / Yelp 找不到订位：Park's BBQ 仅使用自接的 Minitable 系统（点击上方官方链接直达），或直接致电 (213) 380-1717 订位！",
         "备选 KBBQ：Soowon Galbi (856 S Vermont Ave，仅隔 2 个街区，致电 213-365-9292 可订位且口碑极高) 或 Quarters Korean BBQ。",
+        "🤔 圣诞值不值得去 K-Town？结论：作为「晚餐目的地」值得（美食密度全 LA 最高，12/26 周六晚多数餐厅照常营业到深夜、整夜都有人气），但它不是「圣诞灯饰」目的地——节日装饰很少，别抱着看圣诞灯去。所以保留它作为 Day 4 晚餐，而不是再单独花一个下午。",
+        "🍨 饭后若还想逛：步行 Vermont/Western/Olympic 一带，选一家 Paris Baguette 面包店或 Sulbing 韩式刨冰当甜点，或唱一小时 KTV（周六晚热门，建议到店先排队）；想要灯光就按上方「全都要」去 Rodeo/Beverly Cañon 夜游。",
         "吃完回 Little Tokyo 仅 15 分钟（若上方选了「全都要」，烤肉后正好顺畅西行 18 分钟去拍无人的比佛利 Rodeo + Cañon 花园夜景，亮灯至 11:00 PM！）。"
       ]
     });
