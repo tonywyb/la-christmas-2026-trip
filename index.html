@@ -88,6 +88,30 @@
       padding: 0;
       -webkit-font-smoothing: antialiased;
     }
+    /* ---- Comment Mode (v8) ---- */
+    body.cm-on #tab-content { cursor: crosshair; }
+    .cm-hover { outline: 2px dashed var(--primary) !important; outline-offset: 2px; background-color: rgba(34,197,94,0.08); }
+    .cm-target { outline: 2px solid var(--warning) !important; outline-offset: 2px; transition: outline-color 200ms; }
+    .cm-has { position: relative; box-shadow: 0 0 0 2px rgba(245,158,11,0.6); background-image: linear-gradient(rgba(245,158,11,0.09), rgba(245,158,11,0.09)); border-radius: 6px; }
+    .cm-has::after { content: "💬 " attr(data-cm-n); position: absolute; top: 2px; right: 4px; font-size: 10px; line-height: 1; padding: 2px 5px; border-radius: 999px; background: var(--warning); color: #fff; z-index: 5; pointer-events: none; }
+    #btn-comment.cm-btn-on { background: var(--warning); color: #fff; border-color: var(--warning); }
+    #cm-drawer { display: none; position: fixed; top: 0; right: 0; bottom: 0; width: 360px; max-width: 100%; z-index: 45; flex-direction: column; gap: 8px; padding: 12px; overflow-y: auto; background: var(--card); color: var(--foreground); border-left: 1px solid var(--border); box-shadow: -6px 0 24px rgba(0,0,0,0.15); font-size: 12px; }
+    #cm-drawer.cm-open { display: flex; }
+    @media (min-width: 1024px) { body.cm-drawer-open { padding-right: 360px; } }
+    #cm-drawer .cm-head { display: flex; align-items: center; justify-content: space-between; font-size: 14px; }
+    #cm-drawer .cm-hint { color: var(--muted-foreground); line-height: 1.45; }
+    #cm-drawer .cm-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    #cm-drawer .cm-btn { font-size: 12px; padding: 5px 9px; border-radius: 8px; border: 1px solid var(--border); background: var(--secondary); color: var(--secondary-foreground); cursor: pointer; font-weight: 500; }
+    #cm-drawer .cm-btn:hover { opacity: 0.85; }
+    #cm-drawer .cm-primary { background: var(--primary); color: var(--primary-foreground); border-color: var(--primary); }
+    #cm-drawer textarea { width: 100%; font: inherit; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--border); background: var(--background); color: var(--foreground); resize: vertical; }
+    #cm-drawer .cm-compose { display: none; padding: 8px; border: 2px solid var(--warning); border-radius: 10px; background: var(--background); flex-direction: column; gap: 6px; }
+    #cm-drawer .cm-ctx { font-weight: 600; font-size: 11px; color: var(--foreground); }
+    #cm-drawer .cm-quote { font-size: 11px; color: var(--muted-foreground); font-style: italic; margin-top: 2px; }
+    #cm-drawer .cm-item { padding: 8px; border: 1px solid var(--border); border-radius: 10px; background: var(--background); display: flex; flex-direction: column; gap: 5px; }
+    #cm-drawer .cm-item.cm-done { opacity: 0.55; }
+    #cm-drawer .cm-ihead { font-weight: 700; }
+    #cm-drawer .cm-empty { color: var(--muted-foreground); text-align: center; padding: 16px 0; }
     .tabular-nums { font-variant-numeric: tabular-nums; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
@@ -132,6 +156,7 @@
         <div class="flex items-center gap-1.5 sm:gap-2 no-print flex-wrap">
           <button id="btn-lang" type="button" class="text-xs px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--secondary)] text-[var(--secondary-foreground)] hover:opacity-85 font-medium cursor-pointer">EN / 中文</button>
           <button id="btn-theme" type="button" class="hidden text-xs px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--secondary)] text-[var(--secondary-foreground)] hover:opacity-85 font-medium cursor-pointer">Theme</button>
+          <button id="btn-comment" type="button" class="text-xs px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--secondary)] text-[var(--secondary-foreground)] hover:opacity-85 font-medium cursor-pointer">💬 评论模式</button>
           <button id="btn-share" type="button" class="text-xs px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--secondary)] text-[var(--secondary-foreground)] hover:opacity-85 font-medium cursor-pointer"></button>
           <button id="btn-export" type="button" class="text-xs px-3 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 font-medium cursor-pointer"></button>
         </div>
@@ -2190,7 +2215,7 @@ function renderItineraryTab() {
 
     <div class="space-y-5">
       ${visibleDays.map(day => `
-        <section class="rounded-xl bg-[var(--card)] border border-[var(--border)] overflow-hidden">
+        <section class="rounded-xl bg-[var(--card)] border border-[var(--border)] overflow-hidden" data-cid="day-${day.day}">
           <div class="p-4 border-b border-[var(--border)] bg-[var(--sidebar)] flex flex-wrap items-center justify-between gap-2">
             <div>
               <div class="flex items-center gap-2 flex-wrap">
@@ -2268,7 +2293,7 @@ function renderStopCard(stop) {
   ` : "";
 
   return `
-    <article class="p-4 space-y-3">
+    <article class="p-4 space-y-3" data-cid="${stop.id}">
       <div class="flex flex-wrap items-start justify-between gap-3">
         <div class="min-w-0 flex-1">
           <div class="flex flex-wrap items-center gap-2 text-xs">
@@ -3041,6 +3066,10 @@ document.getElementById("btn-share").addEventListener("click", () => {
 document.getElementById("btn-export").addEventListener("click", () => {
   try {
     const clone = document.documentElement.cloneNode(true);
+    // Comment Mode UI + user comments must never leak into an exported/published copy.
+    clone.querySelectorAll("#cm-drawer").forEach(n => n.remove());
+    clone.querySelectorAll("[data-cm-key],.cm-hover,.cm-target,.cm-has").forEach(n => { n.removeAttribute("data-cm-key"); n.removeAttribute("data-cm-n"); n.classList.remove("cm-hover", "cm-target", "cm-has"); });
+    clone.querySelector("body").classList.remove("cm-on", "cm-drawer-open");
     const bakedScript = document.createElement("script");
     bakedScript.textContent = "window.__BAKED_STATE__ = " + JSON.stringify(state).replace(/<\/script/gi, "<\\/script") + ";";
     clone.querySelector("head").insertBefore(bakedScript, clone.querySelector("head").firstChild);
@@ -3056,6 +3085,333 @@ document.getElementById("btn-export").addEventListener("click", () => {
 document.getElementById("btn-reset").addEventListener("click", () => { state = structuredClone(DEFAULT_STATE); saveState(); renderAll(); showToast(t("已恢复默认设置", "Restored defaults")); });
 
 renderAll();
+
+/* ============================================================================
+ * COMMENT MODE (v8) — click-anywhere inline comments, bulk export/import.
+ * Comments live ONLY in this browser (localStorage key la_xmas_2026_comments_v1);
+ * they are never pushed to the public repo. Export → paste into chat → schedule updated.
+ * ========================================================================== */
+(function () {
+  const CM_KEY = "la_xmas_2026_comments_v1";
+  const tc = document.getElementById("tab-content");
+  const btn = document.getElementById("btn-comment");
+  if (!tc || !btn) return;
+
+  const TYPES = {
+    change:   ["🔁", "改动", "Change"],
+    add:      ["➕", "新增", "Add"],
+    remove:   ["➖", "删除", "Remove"],
+    question: ["❓", "提问", "Question"],
+    keep:     ["👍", "保留", "Keep"],
+    note:     ["📝", "备注", "Note"]
+  };
+  const BLOCK = new Set(["DIV", "LI", "P", "H1", "H2", "H3", "H4", "H5", "TR", "TD", "TH", "ARTICLE", "SECTION", "LABEL", "DT", "DD", "SUMMARY"]);
+  const TAB_NAMES = {
+    overview: ["总览", "Overview"], itinerary: ["行程", "Itinerary"], map: ["地图", "Map"],
+    stays: ["住宿", "Stays"], budget: ["预算", "Budget"], checklist: ["清单", "Checklist"]
+  };
+
+  let on = false, items = [], draft = null, filter = "open", hoverEl = null, targetEl = null, suppressClick = false, applyTimer = null;
+  try { const raw = JSON.parse(localStorage.getItem(CM_KEY) || "[]"); if (Array.isArray(raw)) items = raw; } catch (e) {}
+  const persist = () => { try { localStorage.setItem(CM_KEY, JSON.stringify(items)); } catch (e) {} };
+
+  const norm = s => (s || "").replace(/\s+/g, " ").trim();
+  const hash = s => { let h = 5381; for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return (h >>> 0).toString(36); };
+  const isInteractive = el => !!(el.closest && el.closest("a,button,input,select,textarea,summary,.map-pin,[data-map-pin]"));
+  const tabName = k => (TAB_NAMES[k] ? t(TAB_NAMES[k][0], TAB_NAMES[k][1]) : k);
+
+  function blockOf(el) {
+    while (el && el !== tc && el !== document.body) {
+      if (el.nodeType === 1) {
+        if (el.hasAttribute("data-cid")) return el;
+        if (BLOCK.has(el.tagName)) {
+          const n = norm(el.textContent).length;
+          if (n >= 8 && n <= 1200) return el;
+        }
+      }
+      el = el.parentElement;
+    }
+    return null;
+  }
+  function keyOf(el) {
+    const cid = el.getAttribute("data-cid");
+    if (cid) return "cid:" + cid;
+    const anc = el.parentElement && el.parentElement.closest("[data-cid]");
+    return [state.activeTab, anc ? anc.getAttribute("data-cid") : "", el.tagName, hash(norm(el.textContent).slice(0, 160))].join("|");
+  }
+  function ctxOf(el) {
+    const parts = [tabName(state.activeTab)];
+    const day = el.closest('section[data-cid^="day-"]');
+    if (day) {
+      const h = day.querySelector("h2"), d = day.querySelector("span");
+      parts.push(norm((d ? d.textContent : "") + " " + (h ? h.textContent : "")));
+    }
+    const stop = el.closest("article[data-cid]");
+    if (stop) {
+      const h = stop.querySelector("h3");
+      parts.push(norm(h ? h.textContent : "") + " [" + stop.getAttribute("data-cid") + "]");
+    } else if (!day) {
+      const sec = el.closest("section");
+      const h = sec && sec.querySelector("h2,h3");
+      if (h) parts.push(norm(h.textContent).slice(0, 80));
+    }
+    return parts.join(" › ");
+  }
+
+  /* ---------- drawer UI ---------- */
+  const drawer = document.createElement("aside");
+  drawer.id = "cm-drawer";
+  drawer.className = "no-print";
+  drawer.innerHTML = `
+    <div class="cm-head"><strong id="cm-title"></strong><button type="button" id="cm-close" class="cm-btn">✕</button></div>
+    <div class="cm-hint" id="cm-hint"></div>
+    <div class="cm-compose" id="cm-compose">
+      <div id="cm-target" class="cm-targetbox"></div>
+      <div class="cm-row"><select id="cm-type" class="cm-btn"></select></div>
+      <textarea id="cm-text" rows="3"></textarea>
+      <div class="cm-row">
+        <button type="button" id="cm-add" class="cm-btn cm-primary"></button>
+        <button type="button" id="cm-cancel" class="cm-btn"></button>
+      </div>
+    </div>
+    <div class="cm-row cm-bulk">
+      <button type="button" id="cm-general" class="cm-btn"></button>
+      <button type="button" id="cm-copy" class="cm-btn cm-primary"></button>
+      <button type="button" id="cm-dl" class="cm-btn"></button>
+      <button type="button" id="cm-import" class="cm-btn"></button>
+      <input type="file" id="cm-file" accept="application/json,.json" style="display:none">
+      <select id="cm-filter" class="cm-btn"></select>
+    </div>
+    <textarea id="cm-out" readonly rows="6" style="display:none"></textarea>
+    <div id="cm-list"></div>`;
+  document.body.appendChild(drawer);
+  const $ = id => document.getElementById(id);
+
+  function openCount() { return items.filter(c => c.status !== "done").length; }
+
+  function refreshLabels() {
+    const n = openCount();
+    btn.textContent = "💬 " + t("评论模式", "Comment Mode") + (n ? " (" + n + ")" : "") + (on ? " ✓" : "");
+    btn.setAttribute("aria-pressed", on ? "true" : "false");
+    btn.classList.toggle("cm-btn-on", on);
+    $("cm-title").textContent = "💬 " + t("评论 / 修改意见", "Comments / Change Requests");
+    $("cm-hint").textContent = t(
+      "点击页面任意文字/卡片即可添加评论（也可先选中一段文字再评论）。按钮/链接照常可用；按住 Shift 点击可评论按钮。可批量添加，最后点“复制全部评论”发给我。",
+      "Click any text or card to comment (or select a phrase first). Buttons/links still work; Shift+click to comment on them. Add as many as you like, then hit “Copy all” and paste to me.");
+    $("cm-add").textContent = t("添加评论 (Ctrl+Enter)", "Add comment (Ctrl+Enter)");
+    $("cm-cancel").textContent = t("取消", "Cancel");
+    $("cm-general").textContent = "＋ " + t("整体备注", "General note");
+    $("cm-copy").textContent = "📋 " + t("复制全部评论", "Copy all open");
+    $("cm-dl").textContent = "⬇ JSON";
+    $("cm-import").textContent = "⬆ " + t("导入", "Import");
+    $("cm-text").placeholder = t("写下你想怎么改，例如：把这里改成 11:30，或换成别的餐厅…", "What should change? e.g. move this to 11:30, or swap for another restaurant…");
+    const ty = $("cm-type"), cur = ty.value || "change";
+    ty.innerHTML = Object.entries(TYPES).map(([k, v]) => `<option value="${k}">${v[0]} ${t(v[1], v[2])}</option>`).join("");
+    ty.value = cur;
+    const fl = $("cm-filter"), fv = filter;
+    fl.innerHTML = `<option value="open">${t("待处理", "Open")}</option><option value="done">${t("已解决", "Resolved")}</option><option value="all">${t("全部", "All")}</option>`;
+    fl.value = fv;
+  }
+
+  function renderCompose() {
+    const box = $("cm-compose");
+    box.style.display = draft ? "flex" : "none";
+    if (!draft) return;
+    $("cm-target").innerHTML = "";
+    const c = document.createElement("div"); c.className = "cm-ctx"; c.textContent = "📍 " + draft.ctx;
+    $("cm-target").appendChild(c);
+    if (draft.quote) { const q = document.createElement("div"); q.className = "cm-quote"; q.textContent = "“" + draft.quote.slice(0, 180) + (draft.quote.length > 180 ? "…" : "") + "”"; $("cm-target").appendChild(q); }
+  }
+
+  function renderList() {
+    const list = $("cm-list");
+    list.innerHTML = "";
+    const shown = items.map((c, i) => [c, i]).filter(([c]) => filter === "all" || (filter === "done" ? c.status === "done" : c.status !== "done"));
+    if (!shown.length) {
+      const e = document.createElement("div"); e.className = "cm-empty";
+      e.textContent = t("还没有评论。点击页面上的任意内容开始。", "No comments yet. Click anything on the page to start.");
+      list.appendChild(e); return;
+    }
+    shown.forEach(([c, i]) => {
+      const card = document.createElement("div"); card.className = "cm-item" + (c.status === "done" ? " cm-done" : "");
+      const ty = TYPES[c.type] || TYPES.note;
+      const head = document.createElement("div"); head.className = "cm-ihead";
+      head.textContent = "#" + (i + 1) + " " + ty[0] + " " + t(ty[1], ty[2]);
+      const ctx = document.createElement("div"); ctx.className = "cm-ctx"; ctx.textContent = c.ctx || "";
+      card.append(head, ctx);
+      if (c.quote) { const q = document.createElement("div"); q.className = "cm-quote"; q.textContent = "“" + c.quote.slice(0, 140) + (c.quote.length > 140 ? "…" : "") + "”"; card.appendChild(q); }
+      const ta = document.createElement("textarea"); ta.rows = 2; ta.value = c.text || "";
+      ta.addEventListener("change", () => { c.text = ta.value; persist(); });
+      card.appendChild(ta);
+      const row = document.createElement("div"); row.className = "cm-row";
+      const mk = (label, fn) => { const b = document.createElement("button"); b.type = "button"; b.className = "cm-btn"; b.textContent = label; b.addEventListener("click", fn); row.appendChild(b); };
+      if (c.key !== "general") mk("↗ " + t("定位", "Jump"), () => jump(c));
+      mk(c.status === "done" ? "↺ " + t("重开", "Reopen") : "✓ " + t("解决", "Resolve"), () => { c.status = c.status === "done" ? "open" : "done"; persist(); refreshAll(); });
+      mk("🗑", () => { items.splice(items.indexOf(c), 1); persist(); refreshAll(); });
+      card.appendChild(row);
+      list.appendChild(card);
+    });
+  }
+
+  function refreshAll() { refreshLabels(); renderCompose(); renderList(); apply(); }
+
+  /* ---------- markers on the page ---------- */
+  function apply() {
+    tc.querySelectorAll("[data-cm-key]").forEach(e => { e.removeAttribute("data-cm-key"); e.removeAttribute("data-cm-n"); e.classList.remove("cm-has"); });
+    const mine = items.filter(c => c.key !== "general" && c.tab === state.activeTab);
+    if (!mine.length) return;
+    const all = {}, open = {};
+    mine.forEach(c => { all[c.key] = 1; if (c.status !== "done") open[c.key] = (open[c.key] || 0) + 1; });
+    tc.querySelectorAll("*").forEach(el => {
+      if (!(el.hasAttribute("data-cid") || BLOCK.has(el.tagName))) return;
+      if (blockOf(el) !== el) return;
+      const k = keyOf(el);
+      if (!all[k]) return;
+      el.setAttribute("data-cm-key", k);
+      if (open[k]) { el.classList.add("cm-has"); el.setAttribute("data-cm-n", open[k]); }
+    });
+  }
+  new MutationObserver(() => { clearTimeout(applyTimer); applyTimer = setTimeout(() => { refreshLabels(); renderCompose(); renderList(); apply(); }, 60); }).observe(tc, { childList: true, subtree: true });
+
+  function jump(c) {
+    const needRender = c.tab && (state.activeTab !== c.tab || (c.tab === "itinerary" && state.activeDay !== "all"));
+    if (needRender) { state.activeTab = c.tab; if (c.tab === "itinerary") state.activeDay = "all"; saveState(); renderAll(); }
+    setTimeout(() => {
+      apply();
+      const esc = window.CSS && CSS.escape ? CSS.escape(c.key) : c.key;
+      const el = tc.querySelector('[data-cm-key="' + esc + '"]');
+      if (el) { el.scrollIntoView({ behavior: "smooth", block: "center" }); el.classList.add("cm-target"); setTimeout(() => el.classList.remove("cm-target"), 1800); }
+      else showToast(t("该内容当前不在页面上（可能已被修改或切换了方案）", "That spot isn't on the page right now (content changed or another bundle is selected)"));
+    }, needRender ? 120 : 0);
+  }
+
+  /* ---------- composing ---------- */
+  function clearTarget() { if (targetEl) targetEl.classList.remove("cm-target"); targetEl = null; }
+  function openComposer(el, quote) {
+    clearTarget();
+    targetEl = el; el.classList.add("cm-target");
+    draft = { key: keyOf(el), tab: state.activeTab, ctx: ctxOf(el), quote: quote || norm(el.textContent).slice(0, 240), cid: el.getAttribute("data-cid") || (el.closest("[data-cid]") || { getAttribute: () => "" }).getAttribute("data-cid") };
+    renderCompose();
+    $("cm-text").value = "";
+    setTimeout(() => $("cm-text").focus(), 0);
+  }
+  function openGeneral() {
+    clearTarget();
+    draft = { key: "general", tab: state.activeTab, ctx: t("整体 / 通用备注", "General note"), quote: "", cid: "" };
+    renderCompose();
+    $("cm-text").value = "";
+    $("cm-text").focus();
+  }
+  function submit() {
+    const text = $("cm-text").value.trim();
+    if (!draft || !text) { showToast(t("请先写评论内容", "Write a comment first")); return; }
+    items.push(Object.assign({}, draft, {
+      id: "c" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5),
+      type: $("cm-type").value, text, status: "open", lang: state.lang, createdAt: new Date().toISOString()
+    }));
+    persist(); clearTarget(); draft = null; $("cm-text").value = "";
+    refreshAll();
+    showToast(t("已添加 ✓ 继续点击其他内容即可批量评论", "Added ✓ keep clicking to add more"));
+  }
+
+  function setMode(v) {
+    on = v;
+    document.body.classList.toggle("cm-on", v);
+    document.body.classList.toggle("cm-drawer-open", v);
+    drawer.classList.toggle("cm-open", v);
+    if (!v) { clearTarget(); draft = null; if (hoverEl) hoverEl.classList.remove("cm-hover"); hoverEl = null; }
+    refreshAll();
+  }
+
+  /* ---------- export / import ---------- */
+  function toMarkdown() {
+    const open = items.filter(c => c.status !== "done");
+    const url = location.href.split("#")[0];
+    let md = "# LA Xmas 2026 dashboard comments\n";
+    md += "Exported: " + new Date().toISOString() + " · Dashboard: " + url + " · Open comments: " + open.length + "\n";
+    md += "Please apply these to the itinerary and sync every source of truth (GitHub Pages, Drive, local copies).\n\n";
+    open.forEach((c, i) => {
+      const ty = TYPES[c.type] || TYPES.note;
+      md += "## " + (i + 1) + ". " + ty[0] + " " + ty[2].toUpperCase() + " — " + (c.ctx || "") + "\n";
+      if (c.cid) md += "- Stop/Day ID: `" + c.cid + "`\n";
+      if (c.key !== "general") md += "- Tab: " + c.tab + "\n";
+      if (c.quote) md += "- On: \"" + c.quote.replace(/\n/g, " ").slice(0, 240) + "\"\n";
+      md += "- Comment: " + String(c.text || "").replace(/\n/g, "\n  ") + "\n\n";
+    });
+    return md;
+  }
+  function copyText(text) {
+    const fallback = () => { const o = $("cm-out"); o.style.display = "block"; o.value = text; o.focus(); o.select(); try { document.execCommand("copy"); showToast(t("已复制（若失败请手动复制下方文本）", "Copied (or copy the text box manually)")); } catch (e) { showToast(t("请手动复制下方文本框", "Please copy the text box manually")); } };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(() => { $("cm-out").style.display = "none"; showToast(t("✓ 已复制全部待处理评论，粘贴给我即可", "✓ Copied all open comments — paste them to me")); }, fallback);
+    } else fallback();
+  }
+
+  /* ---------- wiring ---------- */
+  btn.addEventListener("click", () => setMode(!on));
+  $("cm-close").addEventListener("click", () => setMode(false));
+  $("cm-add").addEventListener("click", submit);
+  $("cm-cancel").addEventListener("click", () => { clearTarget(); draft = null; renderCompose(); });
+  $("cm-general").addEventListener("click", openGeneral);
+  $("cm-text").addEventListener("keydown", e => { if ((e.ctrlKey || e.metaKey) && e.key === "Enter") { e.preventDefault(); submit(); } });
+  $("cm-filter").addEventListener("change", e => { filter = e.target.value; renderList(); });
+  $("cm-copy").addEventListener("click", () => {
+    if (!openCount()) { showToast(t("暂无待处理评论", "No open comments")); return; }
+    copyText(toMarkdown());
+  });
+  $("cm-dl").addEventListener("click", () => {
+    const blob = new Blob([JSON.stringify({ app: "la-xmas-2026", version: 1, exportedAt: new Date().toISOString(), comments: items }, null, 2)], { type: "application/json" });
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "la-xmas-2026-comments.json";
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+  });
+  $("cm-import").addEventListener("click", () => $("cm-file").click());
+  $("cm-file").addEventListener("change", e => {
+    const f = e.target.files && e.target.files[0]; if (!f) return;
+    const r = new FileReader();
+    r.onload = () => {
+      try {
+        const data = JSON.parse(r.result); const arr = Array.isArray(data) ? data : data.comments;
+        const have = new Set(items.map(c => c.id)); let n = 0;
+        (arr || []).forEach(c => { if (c && c.id && c.text && !have.has(c.id)) { items.push(c); n++; } });
+        persist(); refreshAll(); showToast(t("已导入 " + n + " 条评论", "Imported " + n + " comments"));
+      } catch (err) { showToast(t("导入失败：不是有效的 JSON", "Import failed: invalid JSON")); }
+      e.target.value = "";
+    };
+    r.readAsText(f);
+  });
+
+  tc.addEventListener("mouseover", e => {
+    if (!on) return;
+    if (hoverEl) { hoverEl.classList.remove("cm-hover"); hoverEl = null; }
+    if (isInteractive(e.target) && !e.shiftKey) return;
+    const el = blockOf(e.target);
+    if (el) { el.classList.add("cm-hover"); hoverEl = el; }
+  });
+  tc.addEventListener("mouseleave", () => { if (hoverEl) { hoverEl.classList.remove("cm-hover"); hoverEl = null; } });
+  tc.addEventListener("mouseup", () => {
+    if (!on) return;
+    const sel = window.getSelection && window.getSelection();
+    const txt = sel ? norm(sel.toString()) : "";
+    if (txt.length < 3 || !sel.anchorNode) return;
+    const node = sel.anchorNode.nodeType === 1 ? sel.anchorNode : sel.anchorNode.parentElement;
+    const el = blockOf(node);
+    if (!el || !tc.contains(el)) return;
+    suppressClick = true; setTimeout(() => { suppressClick = false; }, 80);
+    openComposer(el, txt.slice(0, 240));
+  });
+  tc.addEventListener("click", e => {
+    if (!on) return;
+    if (suppressClick) { suppressClick = false; e.preventDefault(); e.stopPropagation(); return; }
+    if (isInteractive(e.target) && !e.shiftKey) return;
+    const el = blockOf(e.target);
+    if (!el) return;
+    e.preventDefault(); e.stopPropagation();
+    openComposer(el, "");
+  }, true);
+  document.addEventListener("keydown", e => { if (on && e.key === "Escape" && draft) { clearTarget(); draft = null; renderCompose(); } });
+
+  refreshAll();
+})();
 </script>
 </body>
 </html>

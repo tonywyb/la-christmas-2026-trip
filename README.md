@@ -134,8 +134,28 @@ flowchart TD
 | **`EN / 中文`** | Switches the entire UI (headers, 9-point parking guides, pros/caveats, notes, checklists) between Chinese and English instantaneously. |
 | **`暗色 / 亮色` (`Dark / Light`)** | Toggles dark and light color themes on standalone web deployments. |
 | **`复制分享链接` (`Copy Share Link`)** | Encodes your current selections (language, Day 1/2/4 bundle choices, SGV restaurant choice, itinerary toggles, custom costs, and checklist statuses) into a `#s=...` URL and copies it to your clipboard to send to your co-traveler. |
-| **`导出离线 HTML` (`Export HTML`)** | Downloads a single self-contained `index.html` file with all current edits baked in for offline viewing or drag-and-drop Netlify deploys. |
-| **`重置默认设置` (`Reset Defaults`)** | Located in the footer; clears local browser overrides back to the latest Gmail-synced repository defaults. |
+| **`💬 评论模式` (`Comment Mode`)** | Opens the comment drawer and lets you click any text/card on the page to attach a comment. See §3.1.1. |
+| **`导出离线 HTML` (`Export HTML`)** | Downloads a single self-contained `index.html` file with all current edits baked in for offline viewing or drag-and-drop Netlify deploys. Comment UI and your comments are stripped from the export. |
+| **`重置默认设置` (`Reset Defaults`)** | Located in the footer; clears local browser overrides back to the latest Gmail-synced repository defaults. Comments are kept. |
+
+### 3.1.1 Comment Mode · 评论模式 (bulk inline feedback loop)
+
+1. Click **`💬 评论模式`** in the header. A drawer opens on the right.
+2. Click any text, card, table row or checklist item (or select a phrase first). Buttons/links keep working; **Shift+click** comments on a button. Pick a type (🔁 change · ➕ add · ➖ remove · ❓ question · 👍 keep · 📝 note), write the comment, press **Ctrl+Enter**. Repeat as often as you like. **`＋ 整体备注`** adds a general (un-anchored) note.
+3. Commented spots show an amber bar and a `💬 n` badge; **`↗ 定位`** jumps back to a comment; **`✓ 解决`** archives it.
+4. Click **`📋 复制全部评论`** (Markdown with day/stop IDs, quoted text and your comment) and paste it into the chat. The agent updates the itinerary and re-syncs GitHub Pages, Google Drive and local copies. **`⬇ JSON`** / **`⬆ 导入`** back up or move comments between devices.
+
+```mermaid
+flowchart LR
+  U["You click anything → comment"] --> L["localStorage la_xmas_2026_comments_v1 (this browser only)"]
+  L --> M["Copy all → Markdown"]
+  M --> C["Paste in chat"]
+  C --> A["Agent edits index.html / README / state JSON"]
+  A --> S["Push GitHub Pages + Drive LA_Xmas_26 + local copies"]
+  S --> U
+```
+
+> **Privacy**: comments are stored only in your browser (`la_xmas_2026_comments_v1`, separate from the trip state) and are never committed to the public repo. Stable anchors: stops use `data-cid="<stop.id>"` (e.g. `d4-republique`), day sections use `data-cid="day-<n>"`; other elements are keyed by tab + parent id + tag + text hash.
 
 ### 3.2 Tab-by-Tab Guide (6 Tabs)
 
